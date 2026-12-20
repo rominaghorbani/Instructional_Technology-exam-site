@@ -290,7 +290,18 @@ function tg(){tm=!tm;render()}
 let UN=[],TBASE=0;
 function tick(){left--;const t=$("#tmr");if(t){t.textContent="⏱ "+left+" ثانیه";t.classList.toggle("lo",left<=10)}if(left<=0){clearInterval(tid);const u=UN[ti]||[];for(let j=0;j<u.length;j++){const c=$("#c"+(TBASE+j));if(c&&!c.dataset.d)ans(TBASE+j,0)}}}
 function renderT(){clearInterval(tid);if(ti>=UN.length){$("#list").innerHTML='<div class="card">🏁 پایان! نتیجه‌ی کلی بالا ثبت شد.</div>';return}const u=UN[ti];TBASE=UN.slice(0,ti).reduce((s,x)=>s+x.length,0);left=41*u.length;$("#list").innerHTML='<div class="tm" id="tmr">⏱ '+left+' ثانیه</div><div class="meta">'+(u.length>1?"مجموعه‌ی پیوسته ("+u.length+" تست)":"سؤال")+' '+(ti+1)+' از '+UN.length+'</div>'+(u.length>1?ucard(u,TBASE,1)+'<button class="btn p" onclick="ti++;renderT()">مجموعه‌ی بعدی ←</button>':qcard(u[0],TBASE));tid=setInterval(tick,1000)}
-function ans(i,k){const q=cur[i],a=q[6],c=$("#c"+i);if(c.dataset.d)return;c.dataset.d=1;clearInterval(tids[i]);const bs=c.querySelectorAll(".o");bs[a-1].classList.add("ok");let msg;if(k==a){st.r++;msg=""}else if(k==0){st.w++;msg=`⏰ زمان تمام شد.<br>`}else{st.w++;bs[k-1].classList.add("no");msg=`❌ گزینه‌ی ${k} غلط${q[9]&&q[9][k-1]&&q[9][k-1]!="—"?": "+q[9][k-1]:""}<br>`}sv();recordStudyAttempt(q,k==a,k);renderSessionScore();const e=$("#e"+i);e.hidden=false;const tpx=$("#tp"+i);if(tpx)tpx.hidden=false;e.innerHTML=`<div>${msg}✅ گزینه‌ی ${a} درست: ${q[7]}</div>${q[8]&&q[8]!="—"?`<div class="tip" style="margin-top:6px">🔑 ${q[8]}</div>`:""}${bk(q)?`<div style="margin-top:6px">📕 ${bk(q)}</div>`:""}`+(tm&&!q[11]?`<br><button class="btn p" onclick="ti++;renderT()">سؤال بعدی ←</button>`:"");const s=$("#sc");if(s)s.innerHTML=SC()}
+function optionAnalysisHTML(q){
+  const a=q[6], reasons=Array.isArray(q[9])?q[9]:[];
+  const escText=v=>String(v??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+  return '<div class="option-analysis" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line,#ddd)"><div style="font-weight:700;margin-bottom:8px">بررسی همه گزینه‌ها</div>'+
+    q[5].map((choice,index)=>{
+      const correct=index+1===a;
+      const reason=correct?(q[7]||"پاسخ صحیح است."):reasons[index];
+      const hasReason=!!reason&&String(reason).trim()!==""&&String(reason).trim()!=="—";
+      return '<div style="margin:7px 0;padding:8px 10px;border-radius:9px;background:'+(correct?'rgba(22,163,74,.08)':'rgba(127,127,127,.06)')+'"><div style="font-weight:700">'+(correct?'✓':'•')+' گزینه '+(index+1)+(correct?' — صحیح':' — نادرست')+'</div><div style="margin-top:4px">'+escText(choice)+'</div><div style="margin-top:4px">'+(hasReason?escText(reason):'برای این گزینه هنوز توضیح اختصاصی در بانک سؤال ثبت نشده است.')+'</div></div>';
+    }).join('')+'</div>';
+}
+function ans(i,k){const q=cur[i],a=q[6],c=$("#c"+i);if(c.dataset.d)return;c.dataset.d=1;clearInterval(tids[i]);const bs=c.querySelectorAll(".o");bs[a-1].classList.add("ok");let msg;if(k==a){st.r++;msg=""}else if(k==0){st.w++;msg=`⏰ زمان تمام شد.<br>`}else{st.w++;bs[k-1].classList.add("no");msg=`❌ گزینه‌ی ${k} غلط${q[9]&&q[9][k-1]&&q[9][k-1]!="—"?": "+q[9][k-1]:""}<br>`}sv();recordStudyAttempt(q,k==a,k);renderSessionScore();const e=$("#e"+i);e.hidden=false;const tpx=$("#tp"+i);if(tpx)tpx.hidden=false;e.innerHTML=`<div>${msg}✅ گزینه‌ی ${a} درست: ${q[7]}</div>${q[8]&&q[8]!="—"?`<div class="tip" style="margin-top:6px">🔑 ${q[8]}</div>`:""}${bk(q)?`<div style="margin-top:6px">📕 ${bk(q)}</div>`:""}${optionAnalysisHTML(q)}`+(tm&&!q[11]?`<br><button class="btn p" onclick="ti++;renderT()">سؤال بعدی ←</button>`:"");const s=$("#sc");if(s)s.innerHTML=SC()}
 const QUESTION_PAGE_SIZE=32;
 let shownUnitCount=0;
 function appendQuestionUnits(){
