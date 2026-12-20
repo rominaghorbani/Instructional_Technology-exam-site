@@ -637,4 +637,76 @@ render();
 })();
 </script>
 
+
+<style id="answer-key-upgrade-v1">
+.answer-analysis{margin-top:14px;padding-top:12px;border-top:1px solid var(--bd)}
+.answer-analysis-title{font-weight:800;font-size:14px;margin-bottom:9px}
+.answer-option{margin:8px 0;padding:10px 12px;border:1px solid var(--bd);border-radius:11px;background:var(--card)}
+.answer-option.correct{border-color:var(--ok);background:rgba(19,132,92,.08)}
+.answer-option.wrong{background:rgba(127,127,127,.045)}
+.answer-option-head{font-weight:800;font-size:13px;margin-bottom:4px}
+.answer-option-reason{font-size:13px;line-height:1.9}
+.answer-extra{margin-top:11px;padding:11px 13px;border-radius:11px;background:var(--soft);border-right:3px solid var(--pr);font-size:13px;line-height:1.95}
+.answer-extra b{display:block;color:var(--pr);margin-bottom:3px}
+</style>
+<script id="answer-key-upgrade-v1">
+(function(){
+  const escAnswer = value => String(value == null ? "" : value).replace(/[&<>"']/g, ch => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[ch]));
+
+  function answerStrategy(q){
+    const lesson=Number(q[2]), topic=String(q[3]||""), question=String(q[4]||"");
+    if(lesson===0 || q[10]==="en" || q[11]==="en"){
+      if(/Vocabulary|واژگان|معنی|closest in meaning/i.test(topic+" "+question))
+        return "واژه را در بافت جمله بررسی کن؛ نقش دستوری و ترکیب رایج آن را هم بسنج. گزینه‌ای درست است که هم از نظر معنا و هم از نظر کاربرد در جمله طبیعی باشد.";
+      if(/Cloze|Grammar|گرامر|فعل|جمله/i.test(topic+" "+question))
+        return "ابتدا نقش کلمه‌ی جاخالی را مشخص کن؛ سپس زمان فعل، تطابق فاعل و فعل، حروف ربط و ساختار جمله را بررسی کن. فقط به معنی ظاهری گزینه‌ها اکتفا نکن.";
+      return "در سؤال‌های زبان، جمله‌های قبل و بعد را هم بخوان. برای ضمیر، مرجع را از نظر معنا و دستور بررسی کن؛ برای واژگان، جایگزینی هر گزینه در همان جمله کمک‌کننده است.";
+    }
+    if(lesson===1 || lesson===7 || /آمار|همبستگی|واریانس|انحراف|توزیع|آزمون|پایایی|روایی|نمره‌گذاری|نمونه‌گیری|ضریب|احتمال/i.test(topic)){
+      return "برای حل سؤال‌های محاسباتی، داده‌های مسئله را جدا کن، نمادها و فرمول متناسب با خواسته را بنویس، سپس عددگذاری و محاسبه را انجام بده. در پایان، بزرگی پاسخ و واحد آن را با مفهوم آماری سؤال تطبیق بده.";
+    }
+    if(/متغیر|فرضیه|پژوهش|تحقیق|روش‌شناسی|قوم‌نگاری|داده‌بنیاد|آزمایشی|همبستگی/i.test(topic+" "+question)){
+      return "اول مشخص کن سؤال درباره‌ی چه چیزی است: رابطه، تفاوت، علت، توصیف یا فرایند. بعد نوع متغیرها، هدف پژوهش و ویژگی تعیین‌کننده‌ی هر روش را با گزینه‌ها تطبیق بده.";
+    }
+    if(/ثرندایک|اسکینر|پاولو|بندورا|ویگوتسکی|برونر|آزوبل|گانیه|مریل|بلوم|یادگیری|انگیزش|حافظه|شناخت/i.test(topic+" "+question)){
+      return "در سؤال‌های نظریه‌ها، به واژه‌ی کلیدیِ موقعیت توجه کن و آن را با سازوکار اصلی نظریه مقایسه کن؛ شباهت کلی دو نظریه کافی نیست. ببین سؤال دقیقاً درباره‌ی شرط، فرایند، پیامد یا نقش یادگیرنده می‌پرسد.";
+    }
+    if(/تکنولوژی|رسانه|آموزشی|تدریس|طراحی|برنامه‌ریزی|ارزشیابی|هدف آموزشی/i.test(topic+" "+question) || lesson===6 || lesson===3){
+      return "برای تشخیص پاسخ، ابتدا هدف یا مرحله‌ای را که صورت سؤال توصیف می‌کند مشخص کن؛ سپس تعریف گزینه‌ها را از نظر کارکرد و جایگاه در فرایند آموزش با آن بسنج. گزینه‌ی نزدیک از نظر واژه لزوماً پاسخ دقیق نیست.";
+    }
+    return "به واژه‌ی تعیین‌کننده‌ی صورت سؤال توجه کن و ببین از تو تعریف، کاربرد، علت، پیامد یا مقایسه می‌خواهد. سپس گزینه‌ها را با همان معیار واحد بسنج؛ نه صرفاً با شباهت واژگانی.";
+  }
+
+  optionAnalysisHTML = function(q){
+    const answer=Number(q[6]), reasons=Array.isArray(q[9])?q[9]:[];
+    const correctText=q[5][answer-1] || "";
+    const criterion=String(q[8] && q[8]!=="—" ? q[8] : q[7] || "").trim();
+    const rows=q[5].map((choice,index)=>{
+      const isCorrect=index+1===answer;
+      const saved=String(reasons[index]||"").trim();
+      let reason;
+      if(isCorrect){
+        reason="دلیل انتخاب این گزینه در بخش «تحلیل پاسخ» بالا توضیح داده شده است.";
+      }else if(saved && saved!=="—"){
+        reason=saved;
+      }else{
+        reason="برای این گزینه در کلید اولیه توضیح اختصاصی ثبت نشده است. ملاک تشخیص پاسخ در این سؤال، «"+(q[3]||"مفهوم مورد سؤال")+"» است؛ گزینه‌ی صحیح («"+correctText+"») با این ملاک سازگار است. این گزینه را نباید فقط به دلیل شباهت ظاهری با موضوع سؤال انتخاب کرد.";
+      }
+      return '<div class="answer-option '+(isCorrect?"correct":"wrong")+'">'+
+        '<div class="answer-option-head">'+(isCorrect?"✓ گزینه‌ی "+(index+1)+" — پاسخ صحیح":"گزینه‌ی "+(index+1)+" — نادرست")+'</div>'+
+        '<div class="answer-option-reason">'+escAnswer(choice)+'</div>'+
+        '<div class="answer-option-reason" style="margin-top:5px">'+escAnswer(reason)+'</div>'+
+      '</div>';
+    }).join("");
+    return '<div class="answer-analysis">'+
+      '<div class="answer-analysis-title">تحلیل گزینه‌به‌گزینه</div>'+rows+
+      '<div class="answer-extra"><b>راهبرد حل سؤال مشابه</b>'+escAnswer(answerStrategy(q))+'</div>'+
+      (criterion && criterion!==String(q[7]||"").trim() ? '<div class="answer-extra"><b>نکته‌ی کلیدی</b>'+escAnswer(criterion)+'</div>' : '')+
+    '</div>';
+  };
+})();
+</script>
+
 </body></html>
