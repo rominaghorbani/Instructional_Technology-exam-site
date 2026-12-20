@@ -367,7 +367,7 @@ function renderStudyStats(){
 
   const app = document.getElementById("app");
   app.innerHTML = '<div class="study-page">'+
-    '<div class="study-page-head"><div><h2>عملکرد یادگیری من</h2><p>آمار پاسخ‌های ثبت‌شده در همین مرورگر</p></div><button class="btn" onclick="go(\\'bank\\')">رفتن به بانک سؤال</button></div>'+
+    '<div class="study-page-head"><div><h2>عملکرد یادگیری من</h2><p>آمار پاسخ‌های ثبت‌شده در همین مرورگر</p></div><button class="btn" onclick="go(\'bank\')">رفتن به بانک سؤال</button></div>'+
     '<div class="study-stat-grid">'+
       '<div class="study-stat"><strong>'+attempts.length.toLocaleString("fa-IR")+'</strong><span>کل پاسخ‌ها</span></div>'+
       '<div class="study-stat"><strong>'+accuracy.toLocaleString("fa-IR")+'٪</strong><span>درصد پاسخ صحیح</span></div>'+
@@ -394,7 +394,7 @@ function renderStudyReview(){
 
   let content = "";
   if(!items.length){
-    content = '<div class="study-panel study-empty"><div style="font-size:30px">🌱</div><b>دفترچه اشتباهاتت خالی است.</b><p>هر سؤالی را اشتباه پاسخ بدهی، اینجا برای مرور بعدی ثبت می‌شود.</p><button class="btn p" onclick="go(\\'bank\\')">شروع تمرین</button></div>';
+    content = '<div class="study-panel study-empty"><div style="font-size:30px">🌱</div><b>دفترچه اشتباهاتت خالی است.</b><p>هر سؤالی را اشتباه پاسخ بدهی، اینجا برای مرور بعدی ثبت می‌شود.</p><button class="btn p" onclick="go(\'bank\')">شروع تمرین</button></div>';
   }else{
     content = items.map(({id,meta,q}) => {
       const chosen = Number(meta.chosen)||0;
@@ -411,12 +411,12 @@ function renderStudyReview(){
         '<div class="study-review-question">'+studyEscape(q[4])+'</div>'+
         options+
         '<div class="ex"><b>پاسخ درست: '+studyEscape(q[6])+'</b><p>'+studyEscape(q[7])+'</p>'+(q[8] && q[8]!=="—" ? '<p class="tip">'+studyEscape(q[8])+'</p>' : '')+reason+'</div>'+
-        '<div class="study-review-actions"><span class="study-muted">تعداد دفعات پاسخ اشتباه: '+(Number(meta.wrongCount)||1).toLocaleString("fa-IR")+' · آخرین بار: '+studyEscape(when)+'</span><button class="btn" onclick="removeStudyMistake(\\''+id+'\\')">حذف از دفترچه پس از مرور</button></div>'+
+        '<div class="study-review-actions"><span class="study-muted">تعداد دفعات پاسخ اشتباه: '+(Number(meta.wrongCount)||1).toLocaleString("fa-IR")+' · آخرین بار: '+studyEscape(when)+'</span><button class="btn" onclick="removeStudyMistake(\''+id+'\')">حذف از دفترچه پس از مرور</button></div>'+
       '</article>';
     }).join("");
   }
   app.innerHTML = '<div class="study-page">'+
-    '<div class="study-page-head"><div><h2>دفترچه اشتباهات</h2><p>سؤال‌هایی که اشتباه پاسخ داده‌ای برای مرور دوباره</p></div><div class="study-review-actions"><button class="btn" onclick="go(\\'bank\\')">بانک سؤال</button>'+(items.length ? '<button class="btn" onclick="clearStudyMistakes()">پاک‌کردن دفترچه</button>' : '')+'</div></div>'+
+    '<div class="study-page-head"><div><h2>دفترچه اشتباهات</h2><p>سؤال‌هایی که اشتباه پاسخ داده‌ای برای مرور دوباره</p></div><div class="study-review-actions"><button class="btn" onclick="go(\'bank\')">بانک سؤال</button>'+(items.length ? '<button class="btn" onclick="clearStudyMistakes()">پاک‌کردن دفترچه</button>' : '')+'</div></div>'+
     '<div class="study-muted">حذف یک سؤال از این دفترچه، فقط علامت مرور آن را پاک می‌کند؛ آمار پاسخ‌های قبلی در گزارش عملکرد باقی می‌ماند.</div>'+
     content+
   '</div>';
@@ -461,8 +461,8 @@ render = function(){
       shortcuts.id = "study-shortcuts";
       shortcuts.className = "study-shortcuts";
       shortcuts.innerHTML =
-        '<button class="study-shortcut" onclick="go(\\'stats\\')"><span class="study-icon">📊</span><span><b>عملکرد من</b><small>پیشرفت و درصد پاسخ‌ها</small></span></button>'+
-        '<button class="study-shortcut" onclick="go(\\'review\\')"><span class="study-icon">🧠</span><span><b>دفترچه اشتباهات</b><small>سؤال‌های نیازمند مرور</small></span></button>';
+        '<button class="study-shortcut" onclick="go(\'stats\')"><span class="study-icon">📊</span><span><b>عملکرد من</b><small>پیشرفت و درصد پاسخ‌ها</small></span></button>'+
+        '<button class="study-shortcut" onclick="go(\'review\')"><span class="study-icon">🧠</span><span><b>دفترچه اشتباهات</b><small>سؤال‌های نیازمند مرور</small></span></button>';
       const score = document.getElementById("sc");
       if(score) score.insertAdjacentElement("afterend",shortcuts);
     }
