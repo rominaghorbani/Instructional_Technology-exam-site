@@ -354,6 +354,7 @@ function nav(){
  <details class="drawer-group"><summary><span>آزمون‌ها</span><small>${YS.length} سال</small></summary><div class="drawer-group-content">${years}</div></details>
  <details class="drawer-group"><summary><span>درس‌ها</span><small>${L.filter((x,i)=>KEEP.includes(i)).length} درس</small></summary><div class="drawer-group-content">${subjects}</div></details>
  <div class="drawer-divider"></div>
+ <button class="o drawer-settings" onclick="dr(0);location.href='language.html'"><span>📘 زبان تخصصی</span><small>واژه‌یار علوم تربیتی</small></button>
  <button class="o drawer-settings" onclick="dr(0);go('design')"><span>⚙️ تنظیمات</span><small>ظاهر، رنگ، صدا و دسترس‌پذیری</small></button>`;
 }
 function goF(y,l){tab="bank";render();$("#fy").value=y;$("#fl").value=l;tpc();flt();scrollTo(0,0)}
@@ -481,10 +482,7 @@ function tpc(){
   const topics=[...new Set(D.filter(q=>lesson===""||q[2]==lesson).map(q=>q[3]))];
   const bookTopics=TT.map((t,j)=>({t,j}))
     .filter(x=>lesson===""||x.t.l==lesson)
-    .map(x=>{
-      const count=D.filter((q,i)=>(lesson===""||q[2]==lesson)&&TM(x.t,q,i)).length;
-      return '<option value="T:'+x.j+'">'+(lesson===""?L[x.t.l]+" › ":"")+x.t.b0+" › "+x.t.t+" ("+count+")</option>";
-    }).join("");
+    .map(x=>'<option value="T:'+x.j+'">'+(lesson===""?L[x.t.l]+" › ":"")+x.t.b0+" › "+x.t.t+"</option>").join("");
   const html='<option value="">همه‌ی مبحث‌ها</option>'+
     topics.map(topic=>'<option>'+topic+'</option>').join("")+
     '<optgroup label="📚 سرفصل‌های کتاب‌های منبع">'+bookTopics+'</optgroup>';
