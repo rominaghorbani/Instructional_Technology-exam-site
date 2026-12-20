@@ -125,6 +125,38 @@ body > header.header-hidden{
 #question-pager{justify-content:center;align-items:center;margin:14px 0 24px}
 #question-pager button{min-width:min(100%,260px)}
 </style>
+
+<style id="personalization-settings-v1">
+:root{--accent2:#5279bd;--font-scale:1}
+body{font-size:calc(14px * var(--font-scale))}
+header{background:linear-gradient(120deg,var(--pr),var(--accent2))!important}
+#app .design-page{max-width:760px;margin:10px auto 24px}
+.design-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin:8px 0 16px}
+.design-head h2{margin:0;font-size:21px}.design-head p{margin:3px 0;color:var(--mu);font-size:12px}
+.design-panel{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:15px;margin:12px 0;box-shadow:var(--shadow)}
+.design-panel h3{margin:0 0 10px;font-size:15px}
+.design-help{color:var(--mu);font-size:12px;line-height:1.9;margin:4px 0 10px}
+.design-control{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--bd)}
+.design-control:last-child{border-bottom:0}.design-control label{font-size:13px;font-weight:650}
+.design-control small{display:block;color:var(--mu);font-size:11px;font-weight:400}
+.design-control input[type=checkbox]{width:21px;height:21px;accent-color:var(--pr);flex:0 0 auto}
+.design-control input[type=range]{width:46%;accent-color:var(--pr)}
+.design-control select{max-width:55%;min-width:120px}
+.design-swatches{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.design-swatch{border:2px solid var(--bd);border-radius:13px;background:var(--card);padding:8px 5px;color:var(--tx);font:inherit;font-size:11px;cursor:pointer}
+.design-swatch i{display:block;height:25px;border-radius:8px;margin-bottom:6px}
+.design-swatch.active{border-color:var(--pr);box-shadow:0 0 0 2px color-mix(in srgb,var(--pr) 18%,transparent)}
+.design-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.design-preview{padding:13px;border:1px dashed var(--bd);border-radius:13px;margin-top:10px}
+.design-preview .preview-chip{display:inline-block;background:var(--pr);color:white;border-radius:99px;padding:4px 12px;font-size:12px;margin:4px}
+:root[data-contrast="high"]{--bd:color-mix(in srgb,var(--tx) 45%,var(--bg));--mu:var(--tx)}
+:root[data-motion="off"] *, :root[data-motion="off"] *::before,:root[data-motion="off"] *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+@keyframes answerPop{0%{transform:scale(.99)}60%{transform:scale(1.012)}100%{transform:scale(1)}}
+#app .answer-correct-pulse{animation:answerPop .32s ease-out}
+#app .answer-wrong-pulse{animation:answerPop .32s ease-out}
+@media(max-width:420px){.design-swatches{grid-template-columns:repeat(2,minmax(0,1fr))}.design-control input[type=range]{width:42%}}
+@media(prefers-reduced-motion:reduce){#app .answer-correct-pulse,#app .answer-wrong-pulse{animation:none}}
+</style>
 </head><body>
 <header style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;position:sticky;top:0;z-index:20"><button onclick="dr(1)" aria-label="منو" style="background:rgba(255,255,255,.2);border:0;color:#fff;font-size:26px;border-radius:10px;padding:2px 12px;cursor:pointer">☰</button><div class="brand-copy"><h1>تمرین‌گاه ارشد علوم تربیتی</h1><p>بانک سؤال، تحلیل پاسخ و مرور هدفمند</p></div><input id="gs" type="search" placeholder="جست‌وجو در همه سؤال‌ها و مباحث…" oninput="gsd()" style="flex:1 1 100%;border:0;border-radius:12px;padding:8px 14px;background:rgba(255,255,255,.95);color:#1d1b33;font:inherit"></header>
 <div id="ov" onclick="dr(0)" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:30"></div>
@@ -253,7 +285,7 @@ $("#app").innerHTML=`<div class="bar"><span class="chip">🔍 «${q}» — ${nd}
 const T=[["home","🏠 شروع"],["bank","📚 بانک سؤال"],["review","🧠 دفترچه اشتباهات"],["stats","📊 عملکرد من"]];
 const YS=[1405,1404,1403,1402,1401,1400,1399,1398,1397,1396,1395];
 function dr(o){$("#dw").style.transform=o?"none":"translateX(105%)";$("#ov").style.display=o?"block":"none"}
-function nav(){const X=`<button class="btn p" style="width:100%;margin-bottom:8px" onclick="dr(0)">✕ بستن منو</button>`;const sec=(t)=>`<h4 style="color:var(--pr);margin:14px 0 4px">${t}</h4>`;$("#dw").innerHTML=X+T.map(t=>`<button class="o" onclick="dr(0);go('${t[0]}')">${t[1]}</button>`).join("")+sec("کنکور به تفکیک سال")+YS.map(y=>`<button class="o" onclick="dr(0);goF('${y}','')">آزمون ${y} <small>(${D.filter(q=>q[0]==y).length} سؤال)</small></button>`).join("")+sec("درس‌ها")+L.map((x,i)=>!KEEP.includes(i)?"":`<button class="o" onclick="dr(0);goF('',${i})">${x} <small>(${D.filter(q=>q[2]==i).length})</small></button>`).join("")}
+function nav(){const X=`<button class="btn p" style="width:100%;margin-bottom:8px" onclick="dr(0)">✕ بستن منو</button>`;const sec=(t)=>`<h4 style="color:var(--pr);margin:14px 0 4px">${t}</h4>`;$("#dw").innerHTML=X+T.map(t=>`<button class="o" onclick="dr(0);go('${t[0]}')">${t[1]}</button>`).join("")+sec("کنکور به تفکیک سال")+YS.map(y=>`<button class="o" onclick="dr(0);goF('${y}','')">آزمون ${y} <small>(${D.filter(q=>q[0]==y).length} سؤال)</small></button>`).join("")+sec("درس‌ها")+L.map((x,i)=>!KEEP.includes(i)?"":`<button class="o" onclick="dr(0);goF('',${i})">${x} <small>(${D.filter(q=>q[2]==i).length})</small></button>`).join("")+sec("شخصی‌سازی و تنظیمات")+ `<button class="o" onclick="dr(0);go('design')">🎨 طراحی، ظاهر و دسترس‌پذیری <small>رنگ، حالت شب، حرکت و صدا</small></button>`}
 function goF(y,l){tab="bank";render();$("#fy").value=y;$("#fl").value=l;tpc();flt();scrollTo(0,0)}
 function go(t){tab=t;render();scrollTo(0,0)}
 const SK=q=>(q[10]&&q[11])?q[0]+"|"+q[11]:"";
@@ -301,7 +333,7 @@ function optionAnalysisHTML(q){
       return '<div style="margin:7px 0;padding:8px 10px;border-radius:9px;background:'+(correct?'rgba(22,163,74,.08)':'rgba(127,127,127,.06)')+'"><div style="font-weight:700">'+(correct?'✓':'•')+' گزینه '+(index+1)+(correct?' — صحیح':' — نادرست')+'</div><div style="margin-top:4px">'+escText(choice)+'</div><div style="margin-top:4px">'+(hasReason?escText(reason):'برای این گزینه هنوز توضیح اختصاصی در بانک سؤال ثبت نشده است.')+'</div></div>';
     }).join('')+'</div>';
 }
-function ans(i,k){const q=cur[i],a=q[6],c=$("#c"+i);if(c.dataset.d)return;c.dataset.d=1;clearInterval(tids[i]);const bs=c.querySelectorAll(".o");bs[a-1].classList.add("ok");let msg;if(k==a){st.r++;msg=""}else if(k==0){st.w++;msg=`⏰ زمان تمام شد.<br>`}else{st.w++;bs[k-1].classList.add("no");msg=`❌ گزینه‌ی ${k} غلط${q[9]&&q[9][k-1]&&q[9][k-1]!="—"?": "+q[9][k-1]:""}<br>`}sv();recordStudyAttempt(q,k==a,k);renderSessionScore();const e=$("#e"+i);e.hidden=false;const tpx=$("#tp"+i);if(tpx)tpx.hidden=false;e.innerHTML=`${k===0?msg:""}${bk(q)?`<div style="margin-top:6px">📕 ${bk(q)}</div>`:""}${optionAnalysisHTML(q)}`+(tm&&!q[11]?`<br><button class="btn p" onclick="ti++;renderT()">سؤال بعدی ←</button>`:"");const s=$("#sc");if(s)s.innerHTML=SC()}
+function ans(i,k){const q=cur[i],a=q[6],c=$("#c"+i);if(c.dataset.d)return;c.dataset.d=1;clearInterval(tids[i]);const bs=c.querySelectorAll(".o");bs[a-1].classList.add("ok");let msg;if(k==a){st.r++;msg=""}else if(k==0){st.w++;msg=`⏰ زمان تمام شد.<br>`}else{st.w++;bs[k-1].classList.add("no");msg=`❌ گزینه‌ی ${k} غلط${q[9]&&q[9][k-1]&&q[9][k-1]!="—"?": "+q[9][k-1]:""}<br>`}sv();recordStudyAttempt(q,k==a,k);playFeedbackSound(k===a);c.classList.add(k===a?"answer-correct-pulse":"answer-wrong-pulse");renderSessionScore();const e=$("#e"+i);e.hidden=false;const tpx=$("#tp"+i);if(tpx)tpx.hidden=false;e.innerHTML=`${k===0?msg:""}${bk(q)?`<div style="margin-top:6px">📕 ${bk(q)}</div>`:""}${optionAnalysisHTML(q)}`+(tm&&!q[11]?`<br><button class="btn p" onclick="ti++;renderT()">سؤال بعدی ←</button>`:"");const s=$("#sc");if(s)s.innerHTML=SC()}
 const QUESTION_PAGE_SIZE=32;
 let shownUnitCount=0;
 function appendQuestionUnits(){
@@ -709,4 +741,62 @@ render();
 })();
 </script>
 
+
+<script id="personalization-settings-v1-script">
+const DESIGN_KEY="eduExam.designSettings.v1";
+const DESIGN_DEFAULTS={theme:"system",palette:"blue",motion:true,sound:false,volume:55,fontScale:100,contrast:false,feedback:true};
+const DESIGN_PALETTES={
+ blue:{name:"آبی آموزشی",primary:"#3157a4",secondary:"#5279bd",ok:"#13845c",no:"#c74754"},
+ violet:{name:"بنفش",primary:"#6c4cf1",secondary:"#a45ce0",ok:"#16865f",no:"#d34b65"},
+ teal:{name:"سبزآبی",primary:"#087f79",secondary:"#35a69b",ok:"#16865f",no:"#c74754"},
+ emerald:{name:"سبز",primary:"#16734f",secondary:"#45a477",ok:"#16734f",no:"#c74747"},
+ rose:{name:"رز",primary:"#b34370",secondary:"#dc7c91",ok:"#16865f",no:"#c74754"},
+ amber:{name:"کهربایی",primary:"#a76512",secondary:"#d59a3d",ok:"#16865f",no:"#bd493e"},
+ slate:{name:"خاکستری",primary:"#475569",secondary:"#718096",ok:"#16865f",no:"#c74754"},
+ ocean:{name:"اقیانوسی",primary:"#17618b",secondary:"#3995b6",ok:"#16865f",no:"#c74754"}
+};
+function loadDesignSettings(){
+ try{return {...DESIGN_DEFAULTS,...JSON.parse(localStorage.getItem(DESIGN_KEY)||"{}")}}catch(e){return {...DESIGN_DEFAULTS}}
+}
+let designSettings=loadDesignSettings();
+function saveDesignSettings(){try{localStorage.setItem(DESIGN_KEY,JSON.stringify(designSettings))}catch(e){}}
+function applyDesignSettings(){
+ const root=document.documentElement,p=DESIGN_PALETTES[designSettings.palette]||DESIGN_PALETTES.blue;
+ if(designSettings.theme==="system")root.removeAttribute("data-theme");else root.setAttribute("data-theme",designSettings.theme);
+ root.style.setProperty("--pr",p.primary);root.style.setProperty("--accent2",p.secondary);root.style.setProperty("--ok",p.ok);root.style.setProperty("--no",p.no);
+ root.style.setProperty("--font-scale",String(Math.max(90,Math.min(120,Number(designSettings.fontScale)||100))/100));
+ root.setAttribute("data-motion",designSettings.motion?"on":"off");
+ root.setAttribute("data-contrast",designSettings.contrast?"high":"normal");
+}
+function updateDesign(key,value){designSettings[key]=value;saveDesignSettings();applyDesignSettings();if(tab==="design")renderDesignSettings()}
+function playFeedbackSound(correct){
+ if(!designSettings.sound||!designSettings.feedback)return;
+ try{
+  const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;
+  const ctx=new Ctx(),gain=ctx.createGain(),now=ctx.currentTime;
+  gain.connect(ctx.destination);gain.gain.setValueAtTime(Math.max(.001,Number(designSettings.volume)/100*.12),now);
+  const notes=correct?[659.25,783.99,987.77]:[220,164.81];
+  notes.forEach((hz,i)=>{const osc=ctx.createOscillator();osc.type=correct?"sine":"triangle";osc.frequency.setValueAtTime(hz,now+i*(correct?.12:.16));osc.connect(gain);osc.start(now+i*(correct?.12:.16));osc.stop(now+i*(correct?.12:.16)+.13)});
+  gain.gain.exponentialRampToValueAtTime(.001,now+.55);setTimeout(()=>ctx.close(),700);
+ }catch(e){}
+}
+function testFeedbackSound(correct){const was=designSettings.sound;designSettings.sound=true;playFeedbackSound(correct);designSettings.sound=was}
+function renderDesignSettings(){
+ const app=document.getElementById("app");if(!app)return;
+ const swatches=Object.entries(DESIGN_PALETTES).map(([key,p])=>'<button type="button" class="design-swatch '+(designSettings.palette===key?'active':'')+'" onclick="updateDesign(\'palette\',\''+key+'\')"><i style="background:linear-gradient(120deg,'+p.primary+','+p.secondary+')"></i>'+p.name+'</button>').join("");
+ app.innerHTML='<section class="design-page">'+
+ '<div class="design-head"><div><h2>طراحی و تنظیمات شخصی</h2><p>ظاهر و تجربه‌ی تمرین‌گاه را مطابق سلیقه‌ات تنظیم کن.</p></div><button class="btn" onclick="go(\'home\')">بازگشت به خانه</button></div>'+
+ '<div class="design-panel"><h3>🎨 رنگ‌بندی و ظاهر</h3><p class="design-help">رنگ‌ها فقط روی نمایش همین دستگاه اثر می‌گذارند و برای دفعات بعد ذخیره می‌شوند.</p><div class="design-swatches">'+swatches+'</div>'+
+ '<div class="design-control"><label for="design-theme">حالت نمایش<small>روشن، تیره یا هماهنگ با دستگاه</small></label><select id="design-theme" onchange="updateDesign(\'theme\',this.value)"><option value="system" '+(designSettings.theme==="system"?'selected':'')+'>خودکار (دستگاه)</option><option value="light" '+(designSettings.theme==="light"?'selected':'')+'>روشن</option><option value="dark" '+(designSettings.theme==="dark"?'selected':'')+'>تیره</option></select></div>'+
+ '<div class="design-preview"><b>پیش‌نمایش رنگ انتخابی</b><div><span class="preview-chip">دکمه‌ی اصلی</span><span style="color:var(--ok);font-weight:700">پاسخ درست</span> · <span style="color:var(--no);font-weight:700">پاسخ نادرست</span></div></div></div>'+
+ '<div class="design-panel"><h3>✨ حرکت و جلوه‌ها</h3><div class="design-control"><label>افکت‌های متحرک<small>حرکت‌های ظریف هنگام نمایش بازخورد و تغییر صفحه</small></label><input type="checkbox" '+(designSettings.motion?'checked':'')+' onchange="updateDesign(\'motion\',this.checked)"></div><div class="design-control"><label>کنتراست بیشتر<small>مرزبندی واضح‌تر برای خوانایی بهتر</small></label><input type="checkbox" '+(designSettings.contrast?'checked':'')+' onchange="updateDesign(\'contrast\',this.checked)"></div><div class="design-control"><label for="design-font">اندازه‌ی نوشته‌ها<small>تنظیم اندازه متن در صفحات سایت</small></label><input id="design-font" type="range" min="90" max="120" step="5" value="'+designSettings.fontScale+'" oninput="updateDesign(\'fontScale\',Number(this.value))"><b>'+designSettings.fontScale+'٪</b></div></div>'+
+ '<div class="design-panel"><h3>🔊 صداهای بازخورد</h3><p class="design-help">در حالت پیش‌فرض خاموش است. پس از فعال‌سازی، برای پاسخ درست و نادرست صدای کوتاه پخش می‌شود.</p><div class="design-control"><label>فعال‌کردن افکت‌های صوتی<small>تشویق ملایم برای پاسخ صحیح و صدای متفاوت برای پاسخ اشتباه</small></label><input type="checkbox" '+(designSettings.sound?'checked':'')+' onchange="updateDesign(\'sound\',this.checked)"></div><div class="design-control"><label for="design-volume">بلندی صدا</label><input id="design-volume" type="range" min="10" max="100" step="5" value="'+designSettings.volume+'" oninput="updateDesign(\'volume\',Number(this.value))"><b>'+designSettings.volume+'٪</b></div><div class="design-control"><label>بازخورد صوتی پاسخ‌ها<small>پخش صدا برای درست و غلط</small></label><input type="checkbox" '+(designSettings.feedback?'checked':'')+' onchange="updateDesign(\'feedback\',this.checked)"></div><div class="design-actions"><button class="btn" onclick="testFeedbackSound(true)">▶ آزمایش صدای پاسخ درست</button><button class="btn" onclick="testFeedbackSound(false)">▶ آزمایش صدای پاسخ غلط</button></div></div>'+
+ '<div class="design-panel"><h3>📊 سنجش و پیشرفت یادگیری</h3><p class="design-help">گزارش عملکرد، درصد پاسخ‌های درست، مقایسه‌ی عملکرد درس‌ها و دفترچه‌ی اشتباهات در همین مرورگر ثبت می‌شوند.</p><div class="design-actions"><button class="btn p" onclick="go(\'stats\')">مشاهده‌ی ارزیابی توانایی و عملکرد</button><button class="btn" onclick="go(\'review\')">رفتن به دفترچه‌ی اشتباهات</button></div></div>'+
+ '<div class="design-actions"><button class="btn" onclick="resetDesignSettings()">بازگردانی تنظیمات اولیه</button></div></section>';
+}
+function resetDesignSettings(){designSettings={...DESIGN_DEFAULTS};saveDesignSettings();applyDesignSettings();renderDesignSettings()}
+applyDesignSettings();
+const renderBeforeDesign=render;
+render=function(){if(tab==="design"){clearInterval(tid);renderDesignSettings();return}renderBeforeDesign()};
+</script>
 </body></html>
