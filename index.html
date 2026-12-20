@@ -753,7 +753,7 @@ render();
       const saved=String(reasons[index]||"").trim();
       let reason;
       if(isCorrect){
-        reason="دلیل انتخاب این گزینه در بخش «تحلیل پاسخ» بالا توضیح داده شده است.";
+        reason=String(q[7]||"").trim() || "این گزینه با مفهوم و خواسته‌ی سؤال مطابقت دارد.";
       }else if(saved && saved!=="—"){
         reason=saved;
       }else{
