@@ -86,6 +86,38 @@ body > header.header-hidden{
 }
 </style>
 
+
+<style id="learning-dashboard-v1">
+.study-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.study-shortcut{display:flex;align-items:center;gap:10px;text-align:right;min-width:0;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:13px;color:var(--tx);font:inherit;cursor:pointer;box-shadow:var(--shadow)}
+.study-shortcut .study-icon{display:grid;place-items:center;flex:0 0 38px;height:38px;border-radius:12px;background:var(--soft);font-size:19px}
+.study-shortcut b{display:block;font-size:13px}.study-shortcut small{display:block;color:var(--mu);font-size:11px}
+#sc.st{margin:12px 0}
+.study-page{max-width:100%;margin:12px 0 22px}
+.study-page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:8px 0 16px}
+.study-page-head h2{font-size:20px;margin:0;color:var(--tx)}
+.study-page-head p{margin:3px 0 0;color:var(--mu);font-size:12px}
+.study-stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}
+.study-stat{background:var(--card);border:1px solid var(--bd);border-radius:15px;padding:13px;min-width:0;box-shadow:var(--shadow)}
+.study-stat strong{display:block;font-size:23px;line-height:1.5;color:var(--pr);font-variant-numeric:tabular-nums}
+.study-stat span{display:block;font-size:11px;color:var(--mu)}
+.study-panel{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:15px;margin:12px 0;box-shadow:var(--shadow)}
+.study-panel h3{font-size:15px;margin:0 0 12px}
+.study-subject{display:grid;grid-template-columns:minmax(105px,1fr) minmax(100px,2fr) 48px;align-items:center;gap:10px;margin:12px 0;font-size:12px}
+.study-track{height:9px;background:var(--soft);border-radius:99px;overflow:hidden}
+.study-track>span{display:block;height:100%;background:var(--pr);border-radius:99px}
+.study-muted{color:var(--mu);font-size:12px;line-height:1.9}
+.study-review-item{border:1px solid var(--bd);border-radius:15px;padding:14px;margin:11px 0;background:var(--card)}
+.study-review-question{font-weight:700;line-height:2;margin:9px 0 12px}
+.study-review-option{padding:7px 10px;border:1px solid var(--bd);border-radius:10px;margin:6px 0;font-size:13px;overflow-wrap:anywhere}
+.study-review-option.correct{border-color:var(--ok);background:rgba(19,132,92,.09);color:var(--ok)}
+.study-review-option.chosen{border-color:var(--no);background:rgba(199,71,84,.08);color:var(--no)}
+.study-review-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.study-empty{text-align:center;padding:28px 14px;color:var(--mu)}
+@media(max-width:680px){.study-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.study-subject{grid-template-columns:1fr 1.2fr 42px;gap:7px}.study-shortcuts{gap:7px}.study-shortcut{padding:10px}.study-stat{padding:11px}}
+@media(max-width:370px){.study-shortcut{gap:7px}.study-shortcut .study-icon{flex-basis:32px;height:32px}.study-stat strong{font-size:20px}}
+</style>
+
 </head><body>
 <header style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;position:sticky;top:0;z-index:20"><button onclick="dr(1)" aria-label="منو" style="background:rgba(255,255,255,.2);border:0;color:#fff;font-size:26px;border-radius:10px;padding:2px 12px;cursor:pointer">☰</button><div class="brand-copy"><h1>تمرین‌گاه ارشد علوم تربیتی</h1><p>بانک سؤال، تحلیل پاسخ و مرور هدفمند</p></div><input id="gs" type="search" placeholder="جست‌وجو در همه سؤال‌ها و مباحث…" oninput="gsd()" style="flex:1 1 100%;border:0;border-radius:12px;padding:8px 14px;background:rgba(255,255,255,.95);color:#1d1b33;font:inherit"></header>
 <div id="ov" onclick="dr(0)" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:30"></div>
@@ -211,7 +243,7 @@ const G=gm();const rel=new Map();CLS.forEach((c,gi)=>{const ks=c[0].split("|").m
 rows.forEach(r=>{if(!r.dir&&rel.has(r.i)){r.v=rel.get(r.i)}});
 const hits=rows.filter(r=>r.dir||(rel.has(r.i)&&r.v>0)).sort((a,b)=>(b.dir-a.dir)||(b.v-a.v));const dirs=hits.filter(r=>r.dir),rels=hits.filter(r=>!r.dir).slice(0,40);const nd=dirs.length;const sc=dirs.concat(rels).slice(0,220).map(r=>r.x);
 $("#app").innerHTML=`<div class="bar"><span class="chip">🔍 «${q}» — ${nd} سؤال شامل این عبارت + ${rels.length} سؤال هم‌مبحث (حتی اگر این کلمه در آن‌ها نباشد)</span></div><div id="list"></div>`;show(sc)}
-const T=[["home","🏠 شروع"],["bank","📚 بانک سؤال"]];
+const T=[["home","🏠 شروع"],["bank","📚 بانک سؤال"],["review","🧠 دفترچه اشتباهات"],["stats","📊 عملکرد من"]];
 const YS=[1405,1404,1403,1402,1401,1400,1399,1398,1397,1396,1395];
 function dr(o){$("#dw").style.transform=o?"none":"translateX(105%)";$("#ov").style.display=o?"block":"none"}
 function nav(){const X=`<button class="btn p" style="width:100%;margin-bottom:8px" onclick="dr(0)">✕ بستن منو</button>`;const sec=(t)=>`<h4 style="color:var(--pr);margin:14px 0 4px">${t}</h4>`;$("#dw").innerHTML=X+T.map(t=>`<button class="o" onclick="dr(0);go('${t[0]}')">${t[1]}</button>`).join("")+sec("کنکور به تفکیک سال")+YS.map(y=>`<button class="o" onclick="dr(0);goF('${y}','')">آزمون ${y} <small>(${D.filter(q=>q[0]==y).length} سؤال)</small></button>`).join("")+sec("درس‌ها")+L.map((x,i)=>!KEEP.includes(i)?"":`<button class="o" onclick="dr(0);goF('',${i})">${x} <small>(${D.filter(q=>q[2]==i).length})</small></button>`).join("")}
@@ -230,7 +262,7 @@ function tg(){tm=!tm;render()}
 let UN=[],TBASE=0;
 function tick(){left--;const t=$("#tmr");if(t){t.textContent="⏱ "+left+" ثانیه";t.classList.toggle("lo",left<=10)}if(left<=0){clearInterval(tid);const u=UN[ti]||[];for(let j=0;j<u.length;j++){const c=$("#c"+(TBASE+j));if(c&&!c.dataset.d)ans(TBASE+j,0)}}}
 function renderT(){clearInterval(tid);if(ti>=UN.length){$("#list").innerHTML='<div class="card">🏁 پایان! نتیجه‌ی کلی بالا ثبت شد.</div>';return}const u=UN[ti];TBASE=UN.slice(0,ti).reduce((s,x)=>s+x.length,0);left=41*u.length;$("#list").innerHTML='<div class="tm" id="tmr">⏱ '+left+' ثانیه</div><div class="meta">'+(u.length>1?"مجموعه‌ی پیوسته ("+u.length+" تست)":"سؤال")+' '+(ti+1)+' از '+UN.length+'</div>'+(u.length>1?ucard(u,TBASE,1)+'<button class="btn p" onclick="ti++;renderT()">مجموعه‌ی بعدی ←</button>':qcard(u[0],TBASE));tid=setInterval(tick,1000)}
-function ans(i,k){const q=cur[i],a=q[6],c=$("#c"+i);if(c.dataset.d)return;c.dataset.d=1;clearInterval(tids[i]);const bs=c.querySelectorAll(".o");bs[a-1].classList.add("ok");let msg;if(k==a){st.r++;msg=""}else if(k==0){st.w++;msg=`⏰ زمان تمام شد.<br>`}else{st.w++;bs[k-1].classList.add("no");msg=`❌ گزینه‌ی ${k} غلط${q[9]&&q[9][k-1]&&q[9][k-1]!="—"?": "+q[9][k-1]:""}<br>`}sv();const e=$("#e"+i);e.hidden=false;const tpx=$("#tp"+i);if(tpx)tpx.hidden=false;e.innerHTML=`<div>${msg}✅ گزینه‌ی ${a} درست: ${q[7]}</div>${q[8]&&q[8]!="—"?`<div class="tip" style="margin-top:6px">🔑 ${q[8]}</div>`:""}${bk(q)?`<div style="margin-top:6px">📕 ${bk(q)}</div>`:""}`+(tm&&!q[11]?`<br><button class="btn p" onclick="ti++;renderT()">سؤال بعدی ←</button>`:"");const s=$("#sc");if(s)s.innerHTML=SC()}
+function ans(i,k){const q=cur[i],a=q[6],c=$("#c"+i);if(c.dataset.d)return;c.dataset.d=1;clearInterval(tids[i]);const bs=c.querySelectorAll(".o");bs[a-1].classList.add("ok");let msg;if(k==a){st.r++;msg=""}else if(k==0){st.w++;msg=`⏰ زمان تمام شد.<br>`}else{st.w++;bs[k-1].classList.add("no");msg=`❌ گزینه‌ی ${k} غلط${q[9]&&q[9][k-1]&&q[9][k-1]!="—"?": "+q[9][k-1]:""}<br>`}sv();recordStudyAttempt(q,k==a,k);renderSessionScore();const e=$("#e"+i);e.hidden=false;const tpx=$("#tp"+i);if(tpx)tpx.hidden=false;e.innerHTML=`<div>${msg}✅ گزینه‌ی ${a} درست: ${q[7]}</div>${q[8]&&q[8]!="—"?`<div class="tip" style="margin-top:6px">🔑 ${q[8]}</div>`:""}${bk(q)?`<div style="margin-top:6px">📕 ${bk(q)}</div>`:""}`+(tm&&!q[11]?`<br><button class="btn p" onclick="ti++;renderT()">سؤال بعدی ←</button>`:"");const s=$("#sc");if(s)s.innerHTML=SC()}
 function show(list){clearInterval(tid);const us=unitsOf(list);UN=us;cur=us.flat();if(tm&&us.length){ti=0;renderT();return}let base=0;$("#list").innerHTML=us.length?us.map(u=>{const h=u.length>1?ucard(u,base):qcard(u[0],base);base+=u.length;return h}).join(""):'<div class="card">سؤالی پیدا نشد.</div>'}
 const TB0=()=>`<button class="btn ${tm?'p':''}" onclick="tg()">⏱ تایمر ۴۱ ثانیه: ${tm?'روشن':'خاموش'}</button>`;
 const TB=()=>"";
@@ -256,6 +288,189 @@ function bankRandom(){const pick=[],seen={};sh(D).forEach(q=>{if(!seen[q[2]]&&pi
 function flt(){const y=$("#fy").value,l=$("#fl").value,t=$("#ft").value,s=$("#fs").value.trim();const nt=NZ(s).split(" ").filter(Boolean);const X=SIX();const tp=t&&t.startsWith("T:")?TT[+t.slice(2)]:null;const r=D.filter((q,i)=>{if(y&&q[0]!=y)return false;if(l!==""&&q[2]!=l)return false;if(t&&!tp&&q[3]!=t)return false;if(tp&&!TM(tp,q,i))return false;if(nt.length){const o=X[i];return nt.every(w=>o.h.includes(w)||o.b.includes(w)||(w.length>3&&(o.h2.includes(w)||o.b2.includes(w))))}return true});$("#cnt").textContent=r.length+" سؤال از "+D.length+" سؤال موجود";show(r)}
 nav();render();
 </script>
+
+<script id="learning-dashboard-v1-script">
+/* نسخه اول داشبورد یادگیری؛ داده‌ها فقط در مرورگر همین دستگاه ذخیره می‌شوند. */
+const STUDY_STORAGE_KEY = "eduExam.studyProgress.v1";
+
+function loadStudyProfile(){
+  const blank = {attempts:[], mistakes:{}};
+  try{
+    const raw = localStorage.getItem(STUDY_STORAGE_KEY);
+    if(!raw) return blank;
+    const value = JSON.parse(raw);
+    if(!value || typeof value !== "object") return blank;
+    return {
+      attempts: Array.isArray(value.attempts) ? value.attempts.filter(x => x && typeof x === "object").slice(-2000) : [],
+      mistakes: value.mistakes && typeof value.mistakes === "object" && !Array.isArray(value.mistakes) ? value.mistakes : {}
+    };
+  }catch(error){ return blank; }
+}
+let studyProfile = loadStudyProfile();
+
+function saveStudyProfile(){
+  try{
+    localStorage.setItem(STUDY_STORAGE_KEY, JSON.stringify(studyProfile));
+    return true;
+  }catch(error){ return false; }
+}
+function studyQuestionId(q){ return String(q[0]) + "#" + String(q[1]); }
+
+function recordStudyAttempt(q, correct, chosen){
+  const id = studyQuestionId(q);
+  const now = Date.now();
+  studyProfile.attempts.push({
+    id:id, lesson:Number(q[2]), correct:!!correct, chosen:Number(chosen)||0, at:now
+  });
+  if(studyProfile.attempts.length > 2000) studyProfile.attempts = studyProfile.attempts.slice(-2000);
+
+  if(!correct){
+    const old = studyProfile.mistakes[id] || {};
+    studyProfile.mistakes[id] = {
+      wrongCount:(Number(old.wrongCount)||0)+1,
+      chosen:Number(chosen)||0,
+      lastAt:now
+    };
+  }
+  saveStudyProfile();
+}
+function renderSessionScore(){
+  const el = document.getElementById("sc");
+  if(el) el.innerHTML = SC();
+}
+function studyEscape(value){
+  return String(value == null ? "" : value).replace(/[&<>"']/g, ch => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[ch]));
+}
+function studyQuestionFromId(id){
+  const match = /^(\d{4})#(\d+)$/.exec(String(id));
+  if(!match) return null;
+  const year = Number(match[1]), number = Number(match[2]);
+  return D.find(q => Number(q[0])===year && Number(q[1])===number) || null;
+}
+function renderStudyStats(){
+  const attempts = studyProfile.attempts;
+  const right = attempts.filter(x => x.correct).length;
+  const wrong = attempts.length - right;
+  const accuracy = attempts.length ? Math.round(right * 100 / attempts.length) : 0;
+  const unique = new Set(attempts.map(x => x.id)).size;
+  const reviewCount = Object.keys(studyProfile.mistakes).filter(id => studyQuestionFromId(id)).length;
+
+  const subjects = L.map((name,index) => {
+    const rows = attempts.filter(x => Number(x.lesson)===index);
+    if(!rows.length) return "";
+    const good = rows.filter(x => x.correct).length;
+    const pct = Math.round(good * 100 / rows.length);
+    return '<div class="study-subject"><span>'+studyEscape(name)+'</span><div class="study-track"><span style="width:'+pct+'%"></span></div><b>'+pct+'٪</b></div>';
+  }).join("");
+
+  const app = document.getElementById("app");
+  app.innerHTML = '<div class="study-page">'+
+    '<div class="study-page-head"><div><h2>عملکرد یادگیری من</h2><p>آمار پاسخ‌های ثبت‌شده در همین مرورگر</p></div><button class="btn" onclick="go(\\'bank\\')">رفتن به بانک سؤال</button></div>'+
+    '<div class="study-stat-grid">'+
+      '<div class="study-stat"><strong>'+attempts.length.toLocaleString("fa-IR")+'</strong><span>کل پاسخ‌ها</span></div>'+
+      '<div class="study-stat"><strong>'+accuracy.toLocaleString("fa-IR")+'٪</strong><span>درصد پاسخ صحیح</span></div>'+
+      '<div class="study-stat"><strong>'+unique.toLocaleString("fa-IR")+'</strong><span>سؤال منحصربه‌فرد</span></div>'+
+      '<div class="study-stat"><strong>'+reviewCount.toLocaleString("fa-IR")+'</strong><span>سؤال در دفترچه اشتباهات</span></div>'+
+    '</div>'+
+    '<div class="study-panel"><h3>خلاصه عملکرد</h3>'+
+      '<div class="study-subject"><span>پاسخ صحیح</span><div class="study-track"><span style="width:'+accuracy+'%;background:var(--ok)"></span></div><b>'+right.toLocaleString("fa-IR")+'</b></div>'+
+      '<div class="study-subject"><span>پاسخ نادرست</span><div class="study-track"><span style="width:'+(attempts.length?Math.round(wrong*100/attempts.length):0)+'%;background:var(--no)"></span></div><b>'+wrong.toLocaleString("fa-IR")+'</b></div>'+
+      (attempts.length ? '<p class="study-muted">این آمار از زمان فعال‌شدن ثبت پیشرفت در این نسخه محاسبه شده است؛ پاسخ‌های قبل از آن در دسترس نیستند.</p>' : '<div class="study-empty">هنوز پاسخی ثبت نشده است. از بانک سؤال چند تست بزن تا گزارش عملکردت ساخته شود.</div>')+
+    '</div>'+
+    '<div class="study-panel"><h3>عملکرد به تفکیک درس</h3>'+
+      (subjects || '<p class="study-muted">پس از پاسخ‌دادن به سؤال‌ها، درصد عملکرد هر درس اینجا نمایش داده می‌شود.</p>')+
+    '</div>'+
+    '<div class="study-panel"><h3>مدیریت اطلاعات</h3><p class="study-muted">پاسخ‌ها و دفترچه اشتباهات فقط در حافظه مرورگر همین دستگاه ذخیره می‌شوند و به سرور ارسال نمی‌شوند. با پاک‌کردن داده‌های مرورگر ممکن است این اطلاعات از بین بروند.</p><button class="btn" onclick="resetStudyProgress()">پاک‌کردن همه سوابق من</button></div>'+
+  '</div>';
+}
+function renderStudyReview(){
+  const app = document.getElementById("app");
+  const items = Object.entries(studyProfile.mistakes)
+    .map(([id,meta]) => ({id:id, meta:meta, q:studyQuestionFromId(id)}))
+    .filter(x => x.q)
+    .sort((a,b) => (Number(b.meta.lastAt)||0)-(Number(a.meta.lastAt)||0));
+
+  let content = "";
+  if(!items.length){
+    content = '<div class="study-panel study-empty"><div style="font-size:30px">🌱</div><b>دفترچه اشتباهاتت خالی است.</b><p>هر سؤالی را اشتباه پاسخ بدهی، اینجا برای مرور بعدی ثبت می‌شود.</p><button class="btn p" onclick="go(\\'bank\\')">شروع تمرین</button></div>';
+  }else{
+    content = items.map(({id,meta,q}) => {
+      const chosen = Number(meta.chosen)||0;
+      const options = q[5].map((option,index) => {
+        const number = index+1;
+        const cls = number===Number(q[6]) ? "correct" : (number===chosen ? "chosen" : "");
+        const tag = number===Number(q[6]) ? " · پاسخ صحیح" : (number===chosen ? " · انتخاب قبلی" : "");
+        return '<div class="study-review-option '+cls+'">'+number+') '+studyEscape(option)+tag+'</div>';
+      }).join("");
+      const reason = chosen>0 && q[9] && q[9][chosen-1] && q[9][chosen-1]!=="—" ? '<p class="study-muted">دلیل نادرستی گزینه انتخاب‌شده: '+studyEscape(q[9][chosen-1])+'</p>' : "";
+      const when = Number(meta.lastAt) ? new Date(Number(meta.lastAt)).toLocaleDateString("fa-IR") : "";
+      return '<article class="study-review-item">'+
+        '<div class="meta"><b>'+studyEscape(q[0])+'</b><b>سؤال '+studyEscape(q[1])+'</b><b>'+studyEscape(L[q[2]])+'</b><span>'+studyEscape(q[3])+'</span></div>'+
+        '<div class="study-review-question">'+studyEscape(q[4])+'</div>'+
+        options+
+        '<div class="ex"><b>پاسخ درست: '+studyEscape(q[6])+'</b><p>'+studyEscape(q[7])+'</p>'+(q[8] && q[8]!=="—" ? '<p class="tip">'+studyEscape(q[8])+'</p>' : '')+reason+'</div>'+
+        '<div class="study-review-actions"><span class="study-muted">تعداد دفعات پاسخ اشتباه: '+(Number(meta.wrongCount)||1).toLocaleString("fa-IR")+' · آخرین بار: '+studyEscape(when)+'</span><button class="btn" onclick="removeStudyMistake(\\''+id+'\\')">حذف از دفترچه پس از مرور</button></div>'+
+      '</article>';
+    }).join("");
+  }
+  app.innerHTML = '<div class="study-page">'+
+    '<div class="study-page-head"><div><h2>دفترچه اشتباهات</h2><p>سؤال‌هایی که اشتباه پاسخ داده‌ای برای مرور دوباره</p></div><div class="study-review-actions"><button class="btn" onclick="go(\\'bank\\')">بانک سؤال</button>'+(items.length ? '<button class="btn" onclick="clearStudyMistakes()">پاک‌کردن دفترچه</button>' : '')+'</div></div>'+
+    '<div class="study-muted">حذف یک سؤال از این دفترچه، فقط علامت مرور آن را پاک می‌کند؛ آمار پاسخ‌های قبلی در گزارش عملکرد باقی می‌ماند.</div>'+
+    content+
+  '</div>';
+}
+function removeStudyMistake(id){
+  delete studyProfile.mistakes[id];
+  saveStudyProfile();
+  renderStudyReview();
+}
+function clearStudyMistakes(){
+  if(!confirm("همه سؤال‌های دفترچه اشتباهات پاک شوند؟")) return;
+  studyProfile.mistakes = {};
+  saveStudyProfile();
+  renderStudyReview();
+}
+function resetStudyProgress(){
+  if(!confirm("تمام سابقه پاسخ‌ها و دفترچه اشتباهات این دستگاه پاک شود؟")) return;
+  studyProfile = {attempts:[], mistakes:{}};
+  st = {r:0,w:0};
+  saveStudyProfile();
+  renderStudyStats();
+  renderSessionScore();
+}
+
+/* گسترش render فعلی بدون دست‌زدن به منطق بانک سؤال و آزمون زمان‌دار */
+const studyOriginalRender = render;
+render = function(){
+  if(tab==="stats"){ clearInterval(tid); renderStudyStats(); return; }
+  if(tab==="review"){ clearInterval(tid); renderStudyReview(); return; }
+  studyOriginalRender();
+  if(tab==="home" || tab==="bank"){
+    const list = document.getElementById("list");
+    if(list && !document.getElementById("sc")){
+      const score = document.createElement("div");
+      score.id = "sc";
+      score.className = "st";
+      score.innerHTML = SC();
+      list.parentNode.insertBefore(score,list);
+    }
+    if(tab==="home" && !document.getElementById("study-shortcuts")){
+      const shortcuts = document.createElement("div");
+      shortcuts.id = "study-shortcuts";
+      shortcuts.className = "study-shortcuts";
+      shortcuts.innerHTML =
+        '<button class="study-shortcut" onclick="go(\\'stats\\')"><span class="study-icon">📊</span><span><b>عملکرد من</b><small>پیشرفت و درصد پاسخ‌ها</small></span></button>'+
+        '<button class="study-shortcut" onclick="go(\\'review\\')"><span class="study-icon">🧠</span><span><b>دفترچه اشتباهات</b><small>سؤال‌های نیازمند مرور</small></span></button>';
+      const score = document.getElementById("sc");
+      if(score) score.insertAdjacentElement("afterend",shortcuts);
+    }
+  }
+};
+render();
+</script>
+
 <script id="auto-hide-header-script">
 (() => {
   const header = document.querySelector('body > header');
