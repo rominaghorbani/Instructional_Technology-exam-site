@@ -157,7 +157,29 @@ header{background:linear-gradient(120deg,var(--pr),var(--accent2))!important}
 @media(max-width:420px){.design-swatches{grid-template-columns:repeat(2,minmax(0,1fr))}.design-control input[type=range]{width:42%}}
 @media(prefers-reduced-motion:reduce){#app .answer-correct-pulse,#app .answer-wrong-pulse{animation:none}}
 </style>
-</head><body>
+
+<style id="drawer-organization-v3">
+#dw{padding:14px!important}
+.drawer-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 2px 14px}
+.drawer-top b{display:block;font-size:17px;color:var(--tx)}
+.drawer-top small{display:block;color:var(--mu);font-size:11px;margin-top:3px}
+.drawer-close{border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:10px;width:36px;height:36px;font-size:17px;cursor:pointer}
+.drawer-primary-list{display:grid;gap:6px}
+#dw .drawer-primary{margin:0;text-align:right;padding:11px 12px;border-radius:11px;font-weight:650}
+.drawer-divider{height:1px;background:var(--bd);margin:13px 2px}
+.drawer-group{border:1px solid var(--bd);border-radius:12px;margin:8px 0;overflow:hidden;background:var(--bg)}
+.drawer-group>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px;cursor:pointer;font-size:14px;font-weight:700;color:var(--tx)}
+.drawer-group>summary::-webkit-details-marker{display:none}
+.drawer-group>summary:after{content:"＋";color:var(--mu);font-size:17px}
+.drawer-group[open]>summary:after{content:"−"}
+.drawer-group>summary small{margin-right:auto;color:var(--mu);font-size:11px;font-weight:400}
+.drawer-group-content{padding:0 7px 7px;max-height:42vh;overflow:auto}
+#dw .drawer-subitem{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0;padding:9px 10px;text-align:right;border-radius:9px;font-size:12px}
+.drawer-subitem small{color:var(--mu);font-size:10px;white-space:nowrap}
+#dw .drawer-settings{display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%;padding:11px 12px;border-radius:11px;text-align:right}
+.drawer-settings span{font-weight:650}
+.drawer-settings small{font-size:11px;color:var(--mu)}
+</style></head><body>
 <header style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;position:sticky;top:0;z-index:20"><button onclick="dr(1)" aria-label="منو" style="background:rgba(255,255,255,.2);border:0;color:#fff;font-size:26px;border-radius:10px;padding:2px 12px;cursor:pointer">☰</button><div class="brand-copy"><h1>تمرین‌گاه ارشد علوم تربیتی</h1><p>بانک سؤال، تحلیل پاسخ و مرور هدفمند</p></div><input id="gs" type="search" placeholder="جست‌وجو در همه سؤال‌ها و مباحث…" oninput="gsd()" style="flex:1 1 100%;border:0;border-radius:12px;padding:8px 14px;background:rgba(255,255,255,.95);color:#1d1b33;font:inherit"></header>
 <div id="ov" onclick="dr(0)" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:30"></div>
 <aside id="dw" style="position:fixed;top:0;bottom:0;right:0;width:82%;max-width:320px;background:var(--card);z-index:40;overflow-y:auto;padding:16px;transform:translateX(105%);transition:.25s;padding-top:calc(16px + env(safe-area-inset-top,0px))"></aside><main id="app"></main>
@@ -285,7 +307,18 @@ $("#app").innerHTML=`<div class="bar"><span class="chip">🔍 «${q}» — ${nd}
 const T=[["home","🏠 شروع"],["bank","📚 بانک سؤال"],["review","🧠 دفترچه اشتباهات"],["stats","📊 عملکرد من"]];
 const YS=[1405,1404,1403,1402,1401,1400,1399,1398,1397,1396,1395];
 function dr(o){$("#dw").style.transform=o?"none":"translateX(105%)";$("#ov").style.display=o?"block":"none"}
-function nav(){const X=`<button class="btn p" style="width:100%;margin-bottom:8px" onclick="dr(0)">✕ بستن منو</button>`;const sec=(t)=>`<h4 style="color:var(--pr);margin:14px 0 4px">${t}</h4>`;$("#dw").innerHTML=X+T.map(t=>`<button class="o" onclick="dr(0);go('${t[0]}')">${t[1]}</button>`).join("")+sec("کنکور به تفکیک سال")+YS.map(y=>`<button class="o" onclick="dr(0);goF('${y}','')">آزمون ${y} <small>(${D.filter(q=>q[0]==y).length} سؤال)</small></button>`).join("")+sec("درس‌ها")+L.map((x,i)=>!KEEP.includes(i)?"":`<button class="o" onclick="dr(0);goF('',${i})">${x} <small>(${D.filter(q=>q[2]==i).length})</small></button>`).join("")+sec("شخصی‌سازی و تنظیمات")+ `<button class="o" onclick="dr(0);go('design')">🎨 طراحی، ظاهر و دسترس‌پذیری <small>رنگ، حالت شب، حرکت و صدا</small></button>`}
+function nav(){
+ const close=`<div class="drawer-top"><div><b>فهرست</b><small>دسترسی سریع به بخش‌های سایت</small></div><button class="drawer-close" onclick="dr(0)" aria-label="بستن منو">✕</button></div>`;
+ const primary=T.map(t=>`<button class="o drawer-primary" onclick="dr(0);go('${t[0]}')">${t[1]}</button>`).join("");
+ const years=YS.map(y=>`<button class="o drawer-subitem" onclick="dr(0);goF('${y}','')"><span>آزمون ${y}</span><small>${D.filter(q=>q[0]==y).length} سؤال</small></button>`).join("");
+ const subjects=L.map((x,i)=>!KEEP.includes(i)?"":`<button class="o drawer-subitem" onclick="dr(0);goF('',${i})"><span>${x}</span><small>${D.filter(q=>q[2]==i).length} سؤال</small></button>`).join("");
+ $("#dw").innerHTML=close+`<div class="drawer-primary-list">${primary}</div>
+ <div class="drawer-divider"></div>
+ <details class="drawer-group"><summary><span>آزمون‌ها</span><small>${YS.length} سال</small></summary><div class="drawer-group-content">${years}</div></details>
+ <details class="drawer-group"><summary><span>درس‌ها</span><small>${L.filter((x,i)=>KEEP.includes(i)).length} درس</small></summary><div class="drawer-group-content">${subjects}</div></details>
+ <div class="drawer-divider"></div>
+ <button class="o drawer-settings" onclick="dr(0);go('design')"><span>🎨 شخصی‌سازی و تنظیمات</span><small>ظاهر، رنگ، صدا و دسترس‌پذیری</small></button>`;
+}
 function goF(y,l){tab="bank";render();$("#fy").value=y;$("#fl").value=l;tpc();flt();scrollTo(0,0)}
 function go(t){tab=t;render();scrollTo(0,0)}
 const SK=q=>(q[10]&&q[11])?q[0]+"|"+q[11]:"";
