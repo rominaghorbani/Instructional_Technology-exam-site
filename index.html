@@ -462,14 +462,14 @@ function scheduleFilter(){
 }
 function flt(){const y=$("#fy").value,l=$("#fl").value,t=$("#ft").value,s=$("#fs").value.trim();const nt=NZ(s).split(" ").filter(Boolean);const X=SIX();const tp=t&&t.startsWith("T:")?TT[+t.slice(2)]:null;const r=D.filter((q,i)=>{if(y&&q[0]!=y)return false;if(l!==""&&q[2]!=l)return false;if(t&&!tp&&q[3]!=t)return false;if(tp&&!TM(tp,q,i))return false;if(nt.length){const o=X[i];return nt.every(w=>o.h.includes(w)||o.b.includes(w)||(w.length>3&&(o.h2.includes(w)||o.b2.includes(w))))}return true});$("#cnt").textContent=r.length+" سؤال از "+D.length+" سؤال موجود";show(r)}
 
-/* Search upgrade: exact text + curated topic relations, with conservative matching. */
-const SEARCH_COMMON = new Set([
-"یادگیری","رفتار","فرایند","اجرا","طراحی","توسعه","روش","هدف","تحلیل","جامعه","موضوع","تعمیم","کنترل","توجه","انگیزش","پیامد","ارزشیابی","تکوینی","پایانی","فعال","مشارکت","اطلاعات","تجربه","مفهوم","قاعده","دانش","کاربرد","ترکیب","فردی","سنجش","آموزشی","شناخت","عملی","عملیات","ارتباط","پیام","نمایش","محتوا","توالی","انسجام","میانگین","نرمال","گزینه","آزمون","نمره","تحقیق","پژوهش","متغیر","داده","تدریس","پیشرفت","توانایی","پایدار","درونی","بیرونی","کنجکاوی","امنیت","نیاز","تعلق","احترام","حافظه","طرح‌واره","طرحواره","تمرکز","بازخورد","تکلیف","ارائه","ساخت","خلق","درک","تجزیه","سازماندهی","همبستگی","تفاوت","کار","مرحله","سطح","نقش","انواع","اصل","اصول","ملاک","مدل","الگو","فرد","گروه","سیستم","آموزش","مدیریت","مقیاس","شاخص","نرخ","جذب","فاصله","ابتکار","هویت","بحران","اعتماد","تنبیه","تقویت","خاموشی","تمیز","پایایی","روایی","کلاسیک","انحراف","همگرا","واگرا","همزمان","تلفیقی","محرک","پاسخ","تلاش","شانس","فیزیولوژیک","رشد","هدف‌ها","مقایسه","فرضیه","نمونه","تصادفی","طبقه‌ای","خوشه‌ای","هدفمند","پیش‌بین","ملاک","شیب","استاندارد","پارامتر","دشواری","حدس","محتوایی","صوری","سازه","تراکمی","تشخیصی","آغازین","عملکردی","تاریخی","کمی","کیفی","تحلیلی","خلاق","اقتصادی","ترکیبی","کلان","خرد","جامع","مستقل","وابسته","رسانه","فیلم","تصویر","رنگ","اسلاید","پوستر","نما","نور","میزانسن","واحد","پروژه","اکتشافی","سخنرانی","پرسش","پاسخ","مشاهده","موردی","طولی","پانل","پیمایشی","آزمایشی","آلفا","اندازه","اثر","فراوانی","اسمی","ترتیبی","نمودار","واریانس","میانه","نما","صدک","آماری","توزیع","رگرسیون","کوواریانس","بین‌گروهی","درون‌گروهی","تعقیبی","تعامل","نسبت","ثابت","قواعد","سبک","رفتاری","برنامه","نظام","واکنش","درونداد","برونداد","ارزیابی","خطا","اندازه‌گیری","ضریب","حیطه","عملکرد","قابل","شرایط","فعل","کدگذاری","تفسیر","فرهنگ","اشباع","میدانی","سری","زمانی","رسمی","پوچ","پنهان","مغفول","آشکار","تجارب","یادگیرنده","منابع","آکادمیک","انسان‌گرا","فنی","انتخاب","تداوم","یکپارچگی","میان‌رشته‌ای","فرارشته‌ای","تباین","تأکید","وحدت","اصلی","مکمل","پس‌زمینه","نویز","رمزگذاری","رمزگشایی","کلامی","غیرکلامی","مخاطب","ورودی","جدول","مشخصات","هدف‌گذاری","گام","کوچک","سرعت","جبرانی","ترمیمی","پیش‌عملیاتی","حسی","حرکتی","بازگشت‌پذیری","طبقه‌بندی","ردیف‌سازی","اضطراب","هراس","حساسیت‌زدایی","آرمیدگی","تنیدگی","ترس","شکست","شناخت","موقعیتی","تمرین","معرف","مورگان","کوکران","اعداد","آمار","توصیفی","پراکندگی","گرایش","مرکزی","دامنه","چارک","رتبه","درصدی","توان","درجه","آزادی","آلفا","مقایسه","میانگین","پاسخگو","سنجش","تجربه‌شده","اجراشده","قصدشده","ضمنی","نانوشته","تجربی","عاطفی","فکری","اطمینان","رضایت","آغاز","پایان"
-]);
-const SEARCH_AMBIGUOUS_ALIASES = new Set(["رشد اخلاقی","ضریب همبستگی","تحلیل سؤال","تحلیل سوال","اعتبار آزمون","ارزشیابی یادگیری الکترونیکی"]);
-const SEARCH_N = value => NZ(value).replace(/[^\p{L}\p{N}\s-]/gu," ").replace(/\s+/g," ").trim();
+/* جست‌وجوی مبحثی نسخه بازبینی‌شده
+   تطبیق مستقیم در متن سؤال/گزینه/تحلیل + گسترش کنترل‌شده به مفاهیم هم‌خانواده.
+   نتایج مرتبط فقط وقتی نمایش داده می‌شوند که دست‌کم یک مفهوم مشخص از نگاشت مبحثی پیدا شود. */
+const SEARCH_COMMON = new Set(["یادگیری","رفتار","فرایند","اجرا","طراحی","توسعه","روش","هدف","تحلیل","جامعه","موضوع","کنترل","توجه","انگیزش","پیامد","ارزشیابی","فعال","مشارکت","اطلاعات","تجربه","مفهوم","دانش","کاربرد","فردی","سنجش","آموزشی","شناخت","عملی","ارتباط","محتوا","گزینه","آزمون","نمره","تحقیق","پژوهش","متغیر","داده","تدریس","توانایی","نیاز","حافظه","بازخورد","تکلیف","ساخت","درک","گروه","آموزش","مدیریت","مقیاس","شاخص","رشد","مقایسه","نمونه","فرضیه","استاندارد","عملکرد","شرایط","فرهنگ","رسانه","پرسش","پاسخ","مشاهده","آمار","توزیع","برنامه","نظام","ارزیابی","خطا","ضریب","مرحله","سطح","نقش","اصل","مدل","الگو","فرد","کار","مرحله","آغاز","پایان"]);
+const SEARCH_N = value => NZ(value).replace(/[ۀة]/g,"ه").replace(/ؤ/g,"و").replace(/ئ/g,"ی").replace(/[^\p{L}\p{N}\s-]/gu," ").replace(/\s+/g," ").trim();
+const SEARCH_TOKENS = value => SEARCH_N(value).split(" ").filter(Boolean).map(w=>w.replace(/(هایی|های|های|ها|ترین|تر|شان|مان|تان|ات|ان|ی)$/u, m=>m==="ی"?"":m)).filter(w=>w.length>1);
 const SEARCH_HAS = (text,term) => {const t=SEARCH_N(term);return !!t && (" "+SEARCH_N(text)+" ").includes(" "+t+" ");};
-let SEARCH_DOCS=null, SEARCH_TOPIC_MAP=null, SEARCH_TERM_FREQ=null;
+let SEARCH_DOCS=null, SEARCH_TOPIC_MAP=null;
 function searchDocs(){
  if(SEARCH_DOCS)return SEARCH_DOCS;
  SEARCH_DOCS=D.map(q=>({title:SEARCH_N(q[3]),body:SEARCH_N([q[4],(q[5]||[]).join(" ")].join(" ")),all:SEARCH_N([q[3],q[4],(q[5]||[]).join(" "),q[7],q[8],(q[9]||[]).join(" ")].join(" "))}));
@@ -477,50 +477,56 @@ function searchDocs(){
 }
 function buildSearchTopicMap(){
  if(SEARCH_TOPIC_MAP)return SEARCH_TOPIC_MAP;
- const freq=new Map();
- CLS.forEach(c=>(c[1]||[]).forEach(term=>{const t=SEARCH_N(term);freq.set(t,(freq.get(t)||0)+1)}));
- SEARCH_TERM_FREQ=freq;
- const map=CLS.map((c,gi)=>{
-   const aliases=(c[0]||"").split("|").map(SEARCH_N).filter(Boolean);
-   const candidateAliases=aliases.filter(a=>!SEARCH_AMBIGUOUS_ALIASES.has(a));
-   const terms=(c[1]||[]).map(SEARCH_N).filter(t=>t.length>=4&&!SEARCH_COMMON.has(t)&&(t.includes(" ")||t.length>=6)&&freq.get(t)===1);
+ const docs=searchDocs();
+ SEARCH_TOPIC_MAP=CLS.map((c,gi)=>{
+   const aliases=(c[0]||"").split("|").map(SEARCH_N).filter(a=>a.length>=3&&!SEARCH_COMMON.has(a));
+   const terms=(c[1]||[]).map(SEARCH_N).filter(t=>t.length>=4&&!SEARCH_COMMON.has(t));
    const hits=new Map();
-   const docs=searchDocs();
    D.forEach((q,i)=>{
      const title=docs[i].title,body=docs[i].body;
-     const aliasHit=candidateAliases.some(a=>SEARCH_HAS(title,a));
+     const aliasHit=aliases.some(a=>SEARCH_HAS(title,a));
      const titleHits=terms.filter(t=>SEARCH_HAS(title,t));
      const bodyHits=terms.filter(t=>SEARCH_HAS(body,t));
-     const bodyStrong=bodyHits.some(t=>t.includes(" ")||t.length>=8);
-     if(aliasHit||titleHits.length||bodyStrong){
-       hits.set(i,(aliasHit?12:0)+titleHits.length*5+(bodyStrong?2:0));
+     const strongBody=bodyHits.filter(t=>t.includes(" ")||t.length>=7);
+     if(aliasHit||titleHits.length||strongBody.length){
+       hits.set(i,(aliasHit?14:0)+titleHits.length*5+strongBody.length*2);
      }
    });
    return {aliases,terms,hits};
  });
- SEARCH_TOPIC_MAP=map;
- return map;
+ return SEARCH_TOPIC_MAP;
 }
 function searchGroupsForQuery(query){
- const nq=SEARCH_N(query);
+ const nq=SEARCH_N(query), words=SEARCH_TOKENS(query);
  if(!nq)return [];
- const groups=buildSearchTopicMap();
- return groups.map((g,i)=>{
-   const terms=g.aliases.concat(CLS[i][1].map(SEARCH_N));
-   const matched=terms.some(t=>t.length>=3&&!SEARCH_COMMON.has(t)&&(nq===t||(" "+nq+" ").includes(" "+t+" ")||(t.length>=5&&(" "+t+" ").includes(" "+nq+" "))));
-   return matched?i:-1;
+ return buildSearchTopicMap().map((g,i)=>{
+   const aliases=g.aliases.filter(a=>a.length>=4);
+   const terms=g.terms.filter(t=>t.length>=4);
+   const phraseHit=aliases.concat(terms).some(t=>nq===t||(" "+nq+" ").includes(" "+t+" ")||(t.includes(" ")&&(" "+t+" ").includes(" "+nq+" ")));
+   if(phraseHit)return i;
+   // برای جست‌وجوی تک‌واژه، فقط اصطلاح تخصصی و غیرعمومی پذیرفته می‌شود.
+   if(words.length===1){
+     const w=words[0];
+     return terms.some(t=>t===w&&t.length>=6&&!SEARCH_COMMON.has(t))?-1:-1;
+   }
+   // جست‌وجوی چندواژه‌ای: حداقل دو جزء محتوایی باید به یک مبحث مشخص بخورند.
+   const specific=terms.filter(t=>t.split(" ").some(x=>x.length>=5&&!SEARCH_COMMON.has(x)));
+   const tokenHits=words.filter(w=>!SEARCH_COMMON.has(w)&&specific.some(t=>t===w||t.includes(" "+w+" ")||w.includes(t)));
+   return tokenHits.length>=2?i:-1;
  }).filter(i=>i>=0);
 }
 function searchDirectMatches(query,doc){
- const nq=SEARCH_N(query), raw=String(query||"").trim();
+ const nq=SEARCH_N(query), words=[...new Set(SEARCH_TOKENS(query))];
  if(!nq)return {match:false,score:0};
- const words=[...new Set(nq.split(" ").filter(w=>w.length>1&&!STOP.has(w)))];
  const titlePhrase=SEARCH_HAS(doc.title,nq),allPhrase=SEARCH_HAS(doc.all,nq);
  let titleHits=0,allHits=0;
- words.forEach(w=>{if(SEARCH_HAS(doc.title,w))titleHits++;if(SEARCH_HAS(doc.all,w))allHits++;});
- const needed=words.length<=1?1:Math.max(2,Math.ceil(words.length*.7));
- const match=titlePhrase||allPhrase||(allHits>=needed);
- return {match,score:(titlePhrase?30:0)+(allPhrase?18:0)+titleHits*5+allHits*2};
+ words.forEach(w=>{
+   if(SEARCH_HAS(doc.title,w)||doc.title.split(" ").some(x=>x.startsWith(w)&&w.length>=4))titleHits++;
+   if(SEARCH_HAS(doc.all,w)||doc.all.split(" ").some(x=>x.startsWith(w)&&w.length>=4))allHits++;
+ });
+ const required=words.length<=1?1:Math.max(1,Math.ceil(words.length*.6));
+ const match=titlePhrase||allPhrase||allHits>=required;
+ return {match,score:(titlePhrase?40:0)+(allPhrase?24:0)+titleHits*7+allHits*3};
 }
 runS=function(query){
  const docs=searchDocs(),groups=searchGroupsForQuery(query),related=new Map(),direct=[];
@@ -528,52 +534,52 @@ runS=function(query){
    const d=searchDirectMatches(query,docs[i]);
    if(d.match)direct.push({q,i,score:d.score});
  });
- groups.forEach(gi=>buildSearchTopicMap()[gi].hits.forEach((score,i)=>{
-   related.set(i,Math.max(related.get(i)||0,score));
- }));
+ const topicMap=buildSearchTopicMap();
+ groups.forEach(gi=>topicMap[gi].hits.forEach((score,i)=>related.set(i,Math.max(related.get(i)||0,score))));
  const directIds=new Set(direct.map(x=>x.i));
  const relatedRows=[...related.entries()].filter(([i])=>!directIds.has(i)).map(([i,score])=>({q:D[i],i,score}));
  direct.sort((a,b)=>b.score-a.score);
  relatedRows.sort((a,b)=>b.score-a.score);
  const rows=direct.concat(relatedRows);
- const label="🔍 «"+query+"» — "+direct.length+" سؤال دارای عبارت یا واژه‌ی جست‌وجو + "+relatedRows.length+" سؤال مرتبط موضوعی";
+ const label="🔍 «"+query+"» — "+direct.length+" سؤال با تطبیق مستقیم + "+relatedRows.length+" سؤال مرتبط با مبحث";
  $("#app").innerHTML='<div class="bar"><span class="chip">'+label+'</span></div><div id="list"></div>';
  show(rows.map(x=>x.q));
 };
 TM=function(tp,q,i){
  if(!tp||!q)return false;
  const id=String(q[0])+"#"+String(q[1]), refs=BQ[id]||[];
- const topicName=SEARCH_N(tp.t), book=SEARCH_N(tp.m), keys=(tp.k||[]).map(SEARCH_N).filter(k=>k.length>=4&&!SEARCH_COMMON.has(k));
+ const book=SEARCH_N(tp.m), chapterName=SEARCH_N(tp.t).replace(/^ف\d+\s*/,"");
+ const keys=(tp.k||[]).map(SEARCH_N).filter(k=>k.length>=4&&!SEARCH_COMMON.has(k));
  const sourceMatch=refs.some(ref=>{
    const refBook=SEARCH_N(ref[0]),chapter=SEARCH_N(ref[1]);
    const sameBook=book&&refBook.includes(book);
-   const exactTopic=topicName&&chapter.includes(topicName.replace(/^ف\d+\s*/,""));
+   const exactTopic=chapterName&&chapter.includes(chapterName);
    const keyHits=keys.filter(k=>SEARCH_HAS(chapter,k));
-   return sameBook&&(exactTopic||keyHits.some(k=>k.includes(" ")||k.length>=8)||keyHits.length>=2);
+   return sameBook&&(exactTopic||keyHits.some(k=>k.includes(" ")||k.length>=7)||keyHits.length>=2);
  });
  if(sourceMatch)return true;
  if(Number(q[2])!==Number(tp.l))return false;
- const doc=searchDocs()[i],title=doc.title,body=doc.body;
- const titleHits=keys.filter(k=>SEARCH_HAS(title,k));
- const bodyHits=keys.filter(k=>SEARCH_HAS(body,k));
- return titleHits.length>0||bodyHits.some(k=>k.includes(" ")||k.length>=8)||bodyHits.length>=2;
+ const doc=searchDocs()[i];
+ const titleHits=keys.filter(k=>SEARCH_HAS(doc.title,k));
+ const bodyHits=keys.filter(k=>SEARCH_HAS(doc.body,k));
+ return titleHits.length>0||bodyHits.some(k=>k.includes(" ")||k.length>=7)||bodyHits.length>=2;
 };
 flt=function(){
  const y=$("#fy").value,l=$("#fl").value,t=$("#ft").value,s=$("#fs").value.trim();
- const X=searchDocs(),tp=t&&t.startsWith("T:")?TT[+t.slice(2)]:null;
+ const tp=t&&t.startsWith("T:")?TT[+t.slice(2)]:null;
+ const docs=searchDocs();
  const r=D.filter((q,i)=>{
    if(y&&q[0]!=y)return false;
    if(l!==""&&q[2]!=l)return false;
    if(t&&!tp&&q[3]!=t)return false;
    if(tp&&!TM(tp,q,i))return false;
-   if(s&&!searchDirectMatches(s,X[i]).match)return false;
+   if(s&&!searchDirectMatches(s,docs[i]).match)return false;
    return true;
  });
  $("#cnt").textContent=r.length+" سؤال از "+D.length+" سؤال موجود";
  show(r);
 };
 GM=null;
-
 nav();render();
 </script>
 
