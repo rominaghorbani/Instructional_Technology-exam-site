@@ -187,6 +187,35 @@ header{background:linear-gradient(120deg,var(--pr),var(--accent2))!important}
 :root[data-density="compact"] .design-panel h3{margin-top:0;margin-bottom:7px}
 .design-control select{max-width:180px;min-width:120px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);padding:7px 10px;font:inherit;font-size:12px}
 </style>
+
+<style id="settings-clean-layout-v3">
+#app .design-page{max-width:680px;margin:8px auto 28px}
+#app .design-head{align-items:center;margin:8px 0 14px}
+#app .design-head h2{font-size:19px}
+#app .design-head p{font-size:12px}
+#app .design-panel{padding:14px 16px;margin:10px 0;border-radius:14px;box-shadow:none}
+#app .design-panel h3{font-size:14px;margin:0 0 8px}
+#app .design-swatches{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+#app .design-swatch{padding:7px 4px;font-size:11px}
+#app .design-swatch i{height:20px;margin-bottom:4px}
+#app .design-control{padding:8px 0;min-height:48px}
+#app .design-control label{font-size:12px}
+#app .design-control small{font-size:10px;line-height:1.6}
+#app .design-control select{font-size:12px;min-height:36px;padding:5px 8px}
+#app .design-control input[type=range]{max-width:42%;height:22px}
+#app .design-control b{font-size:12px;min-width:34px;text-align:left}
+#app .design-actions{gap:7px;margin-top:9px}
+#app .design-actions .btn{font-size:11px;padding:7px 10px}
+#app .design-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 2px;color:var(--mu);font-size:11px}
+#app .design-footer .btn{font-size:11px;padding:6px 10px}
+@media(max-width:480px){
+ #app .design-swatches{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #app .design-panel{padding:12px;margin:9px 0}
+ #app .design-control{gap:8px}
+ #app .design-control select{max-width:46%;min-width:105px}
+ #app .design-actions .btn{flex:1 1 44%;white-space:normal}
+}
+</style>
 </head><body>
 <header style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;position:sticky;top:0;z-index:20"><button onclick="dr(1)" aria-label="منو" style="background:rgba(255,255,255,.2);border:0;color:#fff;font-size:26px;border-radius:10px;padding:2px 12px;cursor:pointer">☰</button><div class="brand-copy"><h1>تمرین‌گاه ارشد علوم تربیتی</h1><p>بانک سؤال، تحلیل پاسخ و مرور هدفمند</p></div><input id="gs" type="search" placeholder="جست‌وجو در همه سؤال‌ها و مباحث…" oninput="gsd()" style="flex:1 1 100%;border:0;border-radius:12px;padding:8px 14px;background:rgba(255,255,255,.95);color:#1d1b33;font:inherit"></header>
 <div id="ov" onclick="dr(0)" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:30"></div>
@@ -948,41 +977,19 @@ function renderDesignSettings(){
  const app=document.getElementById("app");if(!app)return;
  const swatches=Object.entries(DESIGN_PALETTES).map(([key,p])=>'<button type="button" class="design-swatch '+(designSettings.palette===key?'active':'')+'" onclick="updateDesign(\'palette\',\''+key+'\')"><i style="background:linear-gradient(120deg,'+p.primary+','+p.secondary+')"></i>'+p.name+'</button>').join("");
  app.innerHTML='<section class="design-page">'+
- '<div class="design-head"><div><h2>تنظیمات</h2><p>ظاهر، خوانایی و شیوه‌ی استفاده از تمرین‌گاه را تنظیم کن.</p></div><button class="btn" onclick="go(\'home\')">بازگشت به خانه</button></div>'+
- '<div class="design-panel"><h3>🎨 رنگ‌بندی و ظاهر</h3><p class="design-help">رنگ‌ها فقط روی نمایش همین دستگاه اثر می‌گذارند و برای دفعات بعد ذخیره می‌شوند.</p><div class="design-swatches">'+swatches+'</div>'+
- '<div class="design-control"><label for="design-theme">حالت نمایش<small>روشن، تیره یا هماهنگ با دستگاه</small></label><select id="design-theme" onchange="updateDesign(\'theme\',this.value)"><option value="system" '+(designSettings.theme==="system"?'selected':'')+'>خودکار (دستگاه)</option><option value="light" '+(designSettings.theme==="light"?'selected':'')+'>روشن</option><option value="dark" '+(designSettings.theme==="dark"?'selected':'')+'>تیره</option></select></div>'+
- '<div class="design-preview"><b>پیش‌نمایش رنگ انتخابی</b><div><span class="preview-chip">دکمه‌ی اصلی</span><span style="color:var(--ok);font-weight:700">پاسخ درست</span> · <span style="color:var(--no);font-weight:700">پاسخ نادرست</span></div></div></div>'+
- '<div class="design-panel"><h3>✨ حرکت و جلوه‌ها</h3><div class="design-control"><label>افکت‌های متحرک<small>حرکت‌های ظریف هنگام نمایش بازخورد و تغییر صفحه</small></label><input type="checkbox" '+(designSettings.motion?'checked':'')+' onchange="updateDesign(\'motion\',this.checked)"></div><div class="design-control"><label>کنتراست بیشتر<small>مرزبندی واضح‌تر برای خوانایی بهتر</small></label><input type="checkbox" '+(designSettings.contrast?'checked':'')+' onchange="updateDesign(\'contrast\',this.checked)"></div><div class="design-control"><label for="design-font">اندازه‌ی نوشته‌ها<small>تنظیم اندازه متن در صفحات سایت</small></label><input id="design-font" type="range" min="90" max="120" step="5" value="'+designSettings.fontScale+'" oninput="updateDesign(\'fontScale\',Number(this.value))"><b>'+designSettings.fontScale+'٪</b></div></div>'+
- '<div class="design-panel"><h3>📖 راحتی مطالعه</h3><div class="design-control"><label for="design-density">تراکم نمایش<small>فاصله‌ی معمولی یا فشرده‌تر میان بخش‌ها</small></label><select id="design-density" onchange="updateDesign(\'density\',this.value)"><option value="comfortable" '+(designSettings.density==="comfortable"?'selected':'')+'>راحت و خلوت</option><option value="compact" '+(designSettings.density==="compact"?'selected':'')+'>فشرده</option></select></div><div class="design-control"><label for="design-lineheight">فاصله‌ی خطوط<small>برای مطالعه‌ی متن‌های طولانی</small></label><select id="design-lineheight" onchange="updateDesign(\'lineHeight\',Number(this.value))"><option value="1.7" '+(Number(designSettings.lineHeight)===1.7?'selected':'')+'>کمتر</option><option value="1.9" '+(Number(designSettings.lineHeight)===1.9?'selected':'')+'>معمولی</option><option value="2.1" '+(Number(designSettings.lineHeight)===2.1?'selected':'')+'>بیشتر</option></select></div></div>'+
- '<div class="design-panel"><h3>🔊 صداهای بازخورد</h3><p class="design-help">در حالت پیش‌فرض خاموش است. پس از فعال‌سازی، برای پاسخ درست و نادرست صدای کوتاه پخش می‌شود.</p><div class="design-control"><label>فعال‌کردن افکت‌های صوتی<small>تشویق ملایم برای پاسخ صحیح و صدای متفاوت برای پاسخ اشتباه</small></label><input type="checkbox" '+(designSettings.sound?'checked':'')+' onchange="updateDesign(\'sound\',this.checked)"></div><div class="design-control"><label for="design-volume">بلندی صدا</label><input id="design-volume" type="range" min="10" max="100" step="5" value="'+designSettings.volume+'" oninput="updateDesign(\'volume\',Number(this.value))"><b>'+designSettings.volume+'٪</b></div><div class="design-control"><label>بازخورد صوتی پاسخ‌ها<small>پخش صدا برای درست و غلط</small></label><input type="checkbox" '+(designSettings.feedback?'checked':'')+' onchange="updateDesign(\'feedback\',this.checked)"></div><div class="design-actions"><button class="btn" onclick="testFeedbackSound(true)">▶ آزمایش صدای پاسخ درست</button><button class="btn" onclick="testFeedbackSound(false)">▶ آزمایش صدای پاسخ غلط</button></div></div>'+
- '<div class="design-panel"><h3>📊 سنجش و پیشرفت یادگیری</h3><p class="design-help">گزارش عملکرد، درصد پاسخ‌های درست، مقایسه‌ی عملکرد درس‌ها و دفترچه‌ی اشتباهات در همین مرورگر ثبت می‌شوند.</p><div class="design-actions"><button class="btn p" onclick="go(\'stats\')">مشاهده‌ی ارزیابی توانایی و عملکرد</button><button class="btn" onclick="go(\'review\')">رفتن به دفترچه‌ی اشتباهات</button></div></div>'+
- '<div class="design-panel"><h3>💾 پشتیبان تنظیمات</h3><p class="design-help">تنظیمات ظاهری را ذخیره کن و بعداً روی همین یا دستگاه دیگری بازیابی کن.</p><div class="design-actions"><button class="btn" onclick="exportDesignSettings()">دریافت فایل پشتیبان</button><button class="btn" onclick="document.getElementById(\'design-import-file\').click()">بازیابی از فایل</button><input id="design-import-file" type="file" accept="application/json,.json" hidden onchange="importDesignSettings(this)"></div></div>'+
- '<div class="design-actions"><button class="btn" onclick="resetDesignSettings()">بازگردانی تنظیمات اولیه</button></div></section>';
-}
-function exportDesignSettings(){
- const payload={version:1,settings:designSettings};
- const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
- const url=URL.createObjectURL(blob),a=document.createElement("a");
- a.href=url;a.download="تمرینگاه-پشتیبان-تنظیمات.json";a.click();URL.revokeObjectURL(url);
-}
-function importDesignSettings(input){
- const file=input.files&&input.files[0];if(!file)return;
- const reader=new FileReader();
- reader.onload=()=>{try{
-  const data=JSON.parse(reader.result),incoming=data.settings||data;
-  if(!incoming||typeof incoming!=="object")throw new Error("invalid");
-  designSettings={...DESIGN_DEFAULTS,...incoming};
-  if(!DESIGN_PALETTES[designSettings.palette])designSettings.palette=DESIGN_DEFAULTS.palette;
-  if(!["system","light","dark"].includes(designSettings.theme))designSettings.theme="system";
-  designSettings.fontScale=Math.max(90,Math.min(120,Number(designSettings.fontScale)||100));
-  designSettings.volume=Math.max(10,Math.min(100,Number(designSettings.volume)||55));
-  if(!["compact","comfortable"].includes(designSettings.density))designSettings.density="comfortable";
-  if(![1.7,1.9,2.1].includes(Number(designSettings.lineHeight)))designSettings.lineHeight=1.9;
-  saveDesignSettings();applyDesignSettings();renderDesignSettings();alert("تنظیمات با موفقیت بازیابی شد.");
- }catch(e){alert("فایل انتخاب‌شده معتبر نیست.");}
- input.value="";
- };
- reader.readAsText(file);
+ '<div class="design-head"><div><h2>تنظیمات</h2><p>شخصی‌سازی ظاهر و راحتی مطالعه</p></div><button class="btn" onclick="go(\'home\')">بازگشت</button></div>'+
+ '<div class="design-panel"><h3>🎨 ظاهر و رنگ‌بندی</h3><div class="design-swatches">'+swatches+'</div>'+
+ '<div class="design-control"><label for="design-theme">حالت نمایش<small>روشن، تیره یا هماهنگ با دستگاه</small></label><select id="design-theme" onchange="updateDesign(\'theme\',this.value)"><option value="system" '+(designSettings.theme==="system"?'selected':'')+'>خودکار</option><option value="light" '+(designSettings.theme==="light"?'selected':'')+'>روشن</option><option value="dark" '+(designSettings.theme==="dark"?'selected':'')+'>تیره</option></select></div></div>'+
+ '<div class="design-panel"><h3>📖 خوانایی و مطالعه</h3><div class="design-control"><label for="design-font">اندازه‌ی نوشته‌ها<small>کوچک‌تر یا بزرگ‌تر کردن متن</small></label><input id="design-font" type="range" min="90" max="120" step="5" value="'+designSettings.fontScale+'" oninput="updateDesign(\'fontScale\',Number(this.value))"><b>'+designSettings.fontScale+'٪</b></div>'+
+ '<div class="design-control"><label for="design-density">تراکم نمایش<small>فاصله‌ی معمولی یا فشرده‌تر میان بخش‌ها</small></label><select id="design-density" onchange="updateDesign(\'density\',this.value)"><option value="comfortable" '+(designSettings.density==="comfortable"?'selected':'')+'>خلوت</option><option value="compact" '+(designSettings.density==="compact"?'selected':'')+'>فشرده</option></select></div>'+
+ '<div class="design-control"><label for="design-lineheight">فاصله‌ی خطوط</label><select id="design-lineheight" onchange="updateDesign(\'lineHeight\',Number(this.value))"><option value="1.7" '+(Number(designSettings.lineHeight)===1.7?'selected':'')+'>کم</option><option value="1.9" '+(Number(designSettings.lineHeight)===1.9?'selected':'')+'>معمولی</option><option value="2.1" '+(Number(designSettings.lineHeight)===2.1?'selected':'')+'>زیاد</option></select></div>'+
+ '<div class="design-control"><label>کنتراست بیشتر<small>مرزبندی واضح‌تر برای خوانایی</small></label><input type="checkbox" '+(designSettings.contrast?'checked':'')+' onchange="updateDesign(\'contrast\',this.checked)"></div></div>'+
+ '<div class="design-panel"><h3>✨ جلوه‌های نمایشی</h3><div class="design-control"><label>افکت‌های متحرک<small>حرکت‌های ظریف هنگام پاسخ‌گویی و جابه‌جایی</small></label><input type="checkbox" '+(designSettings.motion?'checked':'')+' onchange="updateDesign(\'motion\',this.checked)"></div></div>'+
+ '<div class="design-panel"><h3>🔊 صداهای بازخورد</h3><div class="design-control"><label>فعال‌کردن صدا<small>صدای کوتاه و متفاوت برای پاسخ درست و نادرست</small></label><input type="checkbox" '+(designSettings.sound?'checked':'')+' onchange="updateDesign(\'sound\',this.checked)"></div>'+
+ '<div class="design-control"><label for="design-volume">بلندی صدا</label><input id="design-volume" type="range" min="10" max="100" step="5" value="'+designSettings.volume+'" oninput="updateDesign(\'volume\',Number(this.value))"><b>'+designSettings.volume+'٪</b></div>'+
+ '<div class="design-control"><label>پخش بازخورد صوتی پاسخ‌ها</label><input type="checkbox" '+(designSettings.feedback?'checked':'')+' onchange="updateDesign(\'feedback\',this.checked)"></div>'+
+ '<div class="design-actions"><button class="btn" onclick="testFeedbackSound(true)">▶ آزمایش صدای پاسخ درست</button><button class="btn" onclick="testFeedbackSound(false)">▶ آزمایش صدای پاسخ غلط</button></div></div>'+
+ '<div class="design-footer"><span>تنظیمات به‌صورت خودکار در همین مرورگر ذخیره می‌شوند.</span><button class="btn" onclick="resetDesignSettings()">بازگردانی تنظیمات اولیه</button></div></section>';
 }
 function resetDesignSettings(){designSettings={...DESIGN_DEFAULTS};saveDesignSettings();applyDesignSettings();renderDesignSettings()}
 applyDesignSettings();
