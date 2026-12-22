@@ -531,23 +531,36 @@ function buildSearchTopicMap(){
  });
  return SEARCH_TOPIC_MAP;
 }
+const SEARCH_SYNONYMS={
+ "تسلط":["یادگیری در حد تسلط","تسلط آموزی","mastery learning"],
+ "ذهنی سازی":["ذهنی‌سازی","mentalization"],
+ "ذهنی‌سازی":["ذهنی سازی","mentalization"],
+ "زایگارنیک":["تکلیف ناتمام","اثر زایگارنیک","zeigarnik"],
+ "تکلیف ناتمام":["زایگارنیک","اثر زایگارنیک"],
+ "خودکارآمدی":["باور به توانایی","self efficacy"],
+ "فراشناخت":["فراشناختی","metacognition"],
+ "یادگیری مشاهده‌ای":["یادگیری مشاهده","الگوبرداری","بندورا"],
+ "شرطی سازی عامل":["شرطی‌سازی عامل","اسکینر","تقویت"],
+ "شرطی سازی کلاسیک":["شرطی‌سازی کلاسیک","پاولف"],
+ "روایی":["اعتبار آزمون","validity"],
+ "پایایی":["ثبات اندازه‌گیری","reliability"],
+ "همبستگی":["رابطه‌ی متغیرها","correlation"],
+ "حجم نمونه":["تعیین حجم نمونه","sample size"],
+ "مقیاس فاصله‌ای":["مقیاس فاصله ای","صفر قراردادی"],
+ "وحدت محتوا":["ارتباط افقی","ارتباط میان دروس"],
+ "مداومت محتوا":["تکرار محتوا"],
+ "توالی محتوا":["ترتیب محتوا","تقدم و تأخر"]
+};
 function searchGroupsForQuery(query){
- const nq=SEARCH_N(query), words=SEARCH_TOKENS(query);
+ const nq=SEARCH_N(query), words=[...new Set(SEARCH_TOKENS(query))].filter(w=>w.length>=2);
  if(!nq)return [];
+ const expanded=[nq,...(SEARCH_SYNONYMS[nq]||[]).map(SEARCH_N)];
  return buildSearchTopicMap().map((g,i)=>{
-   const aliases=g.aliases.filter(a=>a.length>=4);
-   const terms=g.terms.filter(t=>t.length>=4);
-   const phraseHit=aliases.concat(terms).some(t=>nq===t||(" "+nq+" ").includes(" "+t+" ")||(t.includes(" ")&&(" "+t+" ").includes(" "+nq+" ")));
-   if(phraseHit)return i;
-   // برای جست‌وجوی تک‌واژه، فقط اصطلاح تخصصی و غیرعمومی پذیرفته می‌شود.
-   if(words.length===1){
-     const w=words[0];
-     return terms.some(t=>t===w&&t.length>=6&&!SEARCH_COMMON.has(t))?-1:-1;
-   }
-   // جست‌وجوی چندواژه‌ای: حداقل دو جزء محتوایی باید به یک مبحث مشخص بخورند.
-   const specific=terms.filter(t=>t.split(" ").some(x=>x.length>=5&&!SEARCH_COMMON.has(x)));
-   const tokenHits=words.filter(w=>!SEARCH_COMMON.has(w)&&specific.some(t=>t===w||t.includes(" "+w+" ")||w.includes(t)));
-   return tokenHits.length>=2?i:-1;
+   const labels=g.aliases.concat(g.terms);
+   const phrase=labels.some(t=>expanded.some(e=>t===e||(" "+t+" ").includes(" "+e+" ")||(" "+e+" ").includes(" "+t+" ")));
+   if(phrase)return i;
+   const hit=words.some(w=>labels.some(t=>SEARCH_TOKENS(t).some(z=>z===w||z.startsWith(w)&&w.length>=4)));
+   return hit?i:-1;
  }).filter(i=>i>=0);
 }
 function searchDirectMatches(query,doc){
@@ -1073,22 +1086,47 @@ render=function(){if(tab==="design"){clearInterval(tid);renderDesignSettings();r
  window.runS=function(query){
   const normalized=SEARCH_N(query);
   if(!normalized)return;
-  const tokens=[...new Set(SEARCH_TOKENS(query))].filter(Boolean),docs=searchDocs(),matches=[];
+  const rawTokens=[...new Set(SEARCH_TOKENS(query))].filter(Boolean);
+  const expanded=[normalized,...(SEARCH_SYNONYMS[normalized]||[]).map(SEARCH_N)];
+  const tokens=[...new Set(rawTokens.concat(expanded.flatMap(SEARCH_TOKENS)))].filter(Boolean);
+  const docs=searchDocs(),matches=new Map(),groups=searchGroupsForQuery(query),topicMap=buildSearchTopicMap();
+  // تطبیق مستقیم: عنوان، متن سؤال، گزینه‌ها و توضیح آموزشی
   for(let i=0;i<docs.length;i++){
-   const doc=docs[i],all=doc.all,title=doc.title;
-   let hits=0,score=0;
-   if(all.includes(normalized))score+=70;
-   if(title.includes(normalized))score+=35;
-   for(const token of tokens){if(all.includes(token)){hits++;score+=8}}
-   const required=tokens.length<=1?1:Math.max(1,Math.ceil(tokens.length*.6));
-   if(score>0&&(all.includes(normalized)||hits>=required))matches.push({q:D[i],score:score+(hits===tokens.length?5:0)});
+   const doc=docs[i];let hits=0,score=0;
+   if(expanded.some(e=>e&&doc.all.includes(e)))score+=75;
+   if(expanded.some(e=>e&&doc.title.includes(e)))score+=35;
+   for(const token of tokens){if(token.length>1&&doc.all.includes(token)){hits++;score+=8}}
+   const required=tokens.length<=1?1:Math.max(1,Math.ceil(Math.min(rawTokens.length, tokens.length)*.45));
+   if(score>0&&(expanded.some(e=>e&&doc.all.includes(e))||hits>=required))matches.set(i,{q:D[i],score:score+(hits===tokens.length?5:0),kind:"direct"});
   }
-  matches.sort((a,b)=>b.score-a.score);
-  const total=matches.length,visible=matches.slice(0,180);
+  // تطبیق مفهومی از روی نقشه‌ی نظریه‌ها و اصطلاحات هر مبحث
+  groups.forEach(gi=>topicMap[gi].hits.forEach((score,i)=>{
+   const old=matches.get(i);
+   if(!old)matches.set(i,{q:D[i],score:score+24,kind:"topic"});
+   else old.score+=Math.min(score,12);
+  }));
+  // پیوند به سرفصل‌های منابع درسی؛ سؤال ممکن است واژه‌ی جست‌وجوشده را نداشته باشد
+  const matchedTopics=TT.filter(tp=>{
+   const label=SEARCH_N([tp.t,tp.m,...(tp.k||[])].join(" "));
+   return expanded.some(e=>e&&label.includes(e)) || tokens.some(w=>w.length>=3&&SEARCH_TOKENS(label).includes(w));
+  });
+  if(typeof TM==="function"&&matchedTopics.length){
+   D.forEach((q,i)=>{
+    if(matchedTopics.some(tp=>TM(tp,q,i))){
+     const old=matches.get(i);
+     if(!old)matches.set(i,{q,i,score:18,kind:"curriculum"});
+     else old.score+=8;
+    }
+   });
+  }
+  const rows=[...matches.values()].sort((a,b)=>b.score-a.score);
+  const direct=rows.filter(x=>x.kind==="direct").length;
+  const related=rows.length-direct;
+  const visible=rows.slice(0,240);
   const safeQuery=String(query).replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
-  document.getElementById("app").innerHTML='<div class="bar"><span class="chip">🔎 «'+safeQuery+'» — '+total.toLocaleString("fa-IR")+' نتیجه'+(total>180?' · نمایش ۱۸۰ نتیجه‌ی مرتبط‌تر':'')+'</span></div><div id="list"></div>';
+  document.getElementById("app").innerHTML='<div class="bar"><span class="chip">🔎 «'+safeQuery+'» — '+rows.length.toLocaleString("fa-IR")+' نتیجه ('+direct.toLocaleString("fa-IR")+' تطبیق مستقیم، '+related.toLocaleString("fa-IR")+' مرتبط با مبحث)'+(rows.length>240?' · نمایش ۲۴۰ نتیجه‌ی برتر':'')+'</span></div><div id="list"></div>';
   show(visible.map(item=>item.q));
- };
+
 })();
 </script>
 
