@@ -64,7 +64,34 @@ ${!has?'<div class="empty">این نسخه، فهرست کامل واژه‌ها
 $("fav").onclick=()=>{favorites.has(w.word)?favorites.delete(w.word):favorites.add(w.word);save();showDetail();renderList($("wordList"),filtered())};
 $("known").onclick=()=>{learned.has(w.word)?learned.delete(w.word):learned.add(w.word);save();showDetail()};
 }
-function speak(word,locale){if(!("speechSynthesis"in window)){alert("پخش گفتار در این مرورگر پشتیبانی نمی‌شود.");return}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(word);u.lang=locale;let voices=speechSynthesis.getVoices();let v=voices.find(x=>x.lang.toLowerCase()===locale.toLowerCase())||voices.find(x=>x.lang.toLowerCase().startsWith(locale.slice(0,2)));if(v)u.voice=v;speechSynthesis.speak(u)}
+function speak(word,locale){
+ if(!("speechSynthesis"in window)||!("SpeechSynthesisUtterance"in window)){alert("پخش گفتار در این مرورگر پشتیبانی نمی‌شود.");return}
+ const synth=window.speechSynthesis;
+ synth.cancel();
+ synth.resume();
+ const utterance=new SpeechSynthesisUtterance(word);
+ utterance.lang=locale;
+ utterance.rate=.92;
+ let started=false;
+ const start=()=>{
+  if(started)return;
+  started=true;
+  try{
+   const voices=synth.getVoices()||[];
+   const target=locale.toLowerCase();
+   const voice=voices.find(v=>v.lang.toLowerCase()===target)||voices.find(v=>v.lang.toLowerCase().startsWith(target.slice(0,2)));
+   if(voice)utterance.voice=voice;
+   synth.speak(utterance);
+  }catch(e){}
+ };
+ const voices=synth.getVoices()||[];
+ if(voices.length)start();
+ else{
+  const onVoicesChanged=()=>{synth.removeEventListener("voiceschanged",onVoicesChanged);start()};
+  synth.addEventListener("voiceschanged",onVoicesChanged);
+  setTimeout(()=>{synth.removeEventListener("voiceschanged",onVoicesChanged);start()},800);
+ }
+}
 window.speak=speak;
 $("search").addEventListener("input",()=>{renderList($("wordList"),filtered());$("resultCount").textContent=fa(filtered().length)+" واژه"});
 $("randomBtn").onclick=()=>{selectWord(words[Math.floor(Math.random()*words.length)].word)};
