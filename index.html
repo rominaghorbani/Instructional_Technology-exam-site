@@ -1223,7 +1223,7 @@ render=function(){if(tab==="design"){clearInterval(tid);renderDesignSettings();r
   const originalRunS=window.runS;
   let suppressDrawerBack=false;
   let lastSearchTab=null;
-  const stateFor=(extra={})=>Object.assign({siteNavigation:true,tab:window.tab||"home"},extra);
+  const stateFor=(extra={})=>Object.assign({siteNavigation:true,tab:tab||"home"},extra);
   if(!history.state||!history.state.siteNavigation){
     history.replaceState(stateFor(),"",location.href);
   }
@@ -1261,12 +1261,12 @@ render=function(){if(tab==="design"){clearInterval(tid);renderDesignSettings();r
     }
   };
   window.gsd=function(){
-    const before=window.tab;
+    const before=tab;
     originalGsd();
     setTimeout(function(){
-      if(window.tab==="search"&&before!=="search"){
+      if(tab==="search"&&before!=="search"){
         setRouteState({tab:"search",query:(document.getElementById("gs")||{}).value||""},false);
-      }else if(window.tab==="search"&&history.state&&history.state.tab==="search"){
+      }else if(tab==="search"&&history.state&&history.state.tab==="search"){
         setRouteState({tab:"search",query:(document.getElementById("gs")||{}).value||""},true);
       }
     },280);
@@ -1278,9 +1278,9 @@ render=function(){if(tab==="design"){clearInterval(tid);renderDesignSettings();r
     if(state.siteNavigation){
       const target=state.tab||"home";
       if(target==="search"){
-        window.tab="search";
+        tab="search";
         originalGo("home");
-        window.tab="search";
+        tab="search";
         if(typeof window.runS==="function")window.runS(state.query||"");
       }else if(target==="bank"&&state.year!==undefined){
         originalGoF(state.year,state.lesson||"");
