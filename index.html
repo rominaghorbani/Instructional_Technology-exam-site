@@ -1354,10 +1354,9 @@ render=function(){if(tab==="design"){clearInterval(tid);renderDesignSettings();r
     const lesson=(document.getElementById("home-hero-lesson")||{}).value||"";
     if(typeof window.goF==="function")window.goF(year,lesson);
   };
-  window.render=function(){
-    const result=previousRender.apply(this,arguments);
+  function injectHomeHero(){
     const app=document.getElementById("app");
-    if(tab!=="home"||!app||document.getElementById("home-hero"))return result;
+    if(tab!=="home"||!app||document.getElementById("home-hero"))return;
     const years=[...new Set(D.map(q=>Number(q[0])))].sort((a,b)=>b-a);
     const lessons=[...new Set(D.map(q=>Number(q[2])))].sort((a,b)=>a-b);
     const yearOptions=years.map(y=>'<option value="'+y+'">'+safeText(y.toLocaleString("fa-IR"))+'</option>').join("");
@@ -1390,9 +1389,14 @@ render=function(){if(tab==="design"){clearInterval(tid);renderDesignSettings();r
         '</div>'+
       '</div>';
     app.insertBefore(hero,app.firstChild);
+  }
+  window.render=function(){
+    const result=previousRender.apply(this,arguments);
+    injectHomeHero();
     return result;
   };
-  window.render();
+  // صفحه در این نقطه قبلاً رندر شده؛ فقط Hero را تزریق کن و رندر کامل را تکرار نکن.
+  injectHomeHero();
 })();
 </script>
 
