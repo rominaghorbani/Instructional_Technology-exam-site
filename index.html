@@ -1065,15 +1065,22 @@ function applyDesignSettings(){
  root.style.setProperty("--reading-line",String([1.7,1.9,2.1].includes(Number(designSettings.lineHeight))?Number(designSettings.lineHeight):1.9));
 }
 function updateDesign(key,value){designSettings[key]=value;saveDesignSettings();applyDesignSettings();if(tab==="design")renderDesignSettings()}
+let feedbackAudioContext=null;
 function playFeedbackSound(correct){
  if(!designSettings.sound||!designSettings.feedback)return;
  try{
   const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;
-  const ctx=new Ctx(),gain=ctx.createGain(),now=ctx.currentTime;
-  gain.connect(ctx.destination);gain.gain.setValueAtTime(Math.max(.001,Number(designSettings.volume)/100*.12),now);
-  const notes=correct?[659.25,783.99,987.77]:[220,164.81];
-  notes.forEach((hz,i)=>{const osc=ctx.createOscillator();osc.type=correct?"sine":"triangle";osc.frequency.setValueAtTime(hz,now+i*(correct?.12:.16));osc.connect(gain);osc.start(now+i*(correct?.12:.16));osc.stop(now+i*(correct?.12:.16)+.13)});
-  gain.gain.exponentialRampToValueAtTime(.001,now+.55);setTimeout(()=>ctx.close(),700);
+  if(!feedbackAudioContext||feedbackAudioContext.state==="closed")feedbackAudioContext=new Ctx();
+  const ctx=feedbackAudioContext;
+  const play=()=>{
+   const gain=ctx.createGain(),now=ctx.currentTime;
+   gain.connect(ctx.destination);gain.gain.setValueAtTime(Math.max(.001,Number(designSettings.volume)/100*.12),now);
+   const notes=correct?[659.25,783.99,987.77]:[220,164.81];
+   notes.forEach((hz,i)=>{const osc=ctx.createOscillator();const at=now+i*(correct?.12:.16);osc.type=correct?"sine":"triangle";osc.frequency.setValueAtTime(hz,at);osc.connect(gain);osc.start(at);osc.stop(at+.13)});
+   gain.gain.exponentialRampToValueAtTime(.001,now+.55);
+  };
+  if(ctx.state==="suspended")ctx.resume().then(play).catch(()=>{});
+  else play();
  }catch(e){}
 }
 function testFeedbackSound(correct){const was=designSettings.sound;designSettings.sound=true;playFeedbackSound(correct);designSettings.sound=was}
