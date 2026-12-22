@@ -1214,50 +1214,69 @@ render=function(){if(tab==="design"){clearInterval(tid);renderDesignSettings();r
 </script>
 
 
-<script id="android-back-navigation-v1">
+<script id="android-back-navigation-v2">
 (function(){
   const originalGo=window.go;
   const originalGoF=window.goF;
   const originalDr=window.dr;
   const originalGsd=window.gsd;
-  const originalRunS=window.runS;
-  let suppressDrawerBack=false;
-  let lastSearchTab=null;
-  const stateFor=(extra={})=>Object.assign({siteNavigation:true,tab:tab||"home"},extra);
-  if(!history.state||!history.state.siteNavigation){
-    history.replaceState(stateFor(),"",location.href);
+  let nextId=1;
+  const snapshots=new Map();
+  const currentState=()=>history.state&&history.state.siteNavigation?history.state:{siteNavigation:true,tab:tab||"home",navId:0};
+  function saveCurrent(){
+    const state=currentState();
+    const app=document.getElementById("app");
+    snapshots.set(state.navId,{html:app?app.innerHTML:"",tab:tab||"home",scroll:window.scrollY||0});
+    history.replaceState(Object.assign({},state,{snapshotId:state.navId}),"",location.href);
   }
-  function drawerOpen(){
-    const overlay=document.getElementById("ov");
-    return !!(overlay&&getComputedStyle(overlay).display!=="none");
-  }
-  function setRouteState(extra,replace){
-    const state=stateFor(extra);
+  function pushPage(extra,replace){
+    const state=Object.assign({siteNavigation:true,tab:tab||"home",navId:nextId++},extra||{});
     if(replace)history.replaceState(state,"",location.href);
     else history.pushState(state,"",location.href);
   }
+  function restore(state){
+    const snap=snapshots.get(state.snapshotId);
+    if(snap){
+      clearInterval(window.tid);
+      const app=document.getElementById("app");
+      if(app)app.innerHTML=snap.html;
+      tab=snap.tab;
+      requestAnimationFrame(()=>window.scrollTo(0,snap.scroll));
+      return;
+    }
+    const target=state.tab||"home";
+    if(target==="bank"&&state.year!==undefined)originalGoF(state.year,state.lesson||"");
+    else originalGo(target);
+  }
+  if(!history.state||!history.state.siteNavigation){
+    history.replaceState({siteNavigation:true,tab:tab||"home",navId:0},"",location.href);
+  }else if(!history.state.navId){
+    history.replaceState(Object.assign({},history.state,{navId:0}),"",location.href);
+  }
   window.go=function(t){
     const fromDrawer=history.state&&history.state.siteLayer==="drawer";
+    saveCurrent();
     originalGo(t);
-    setRouteState({tab:t},!!fromDrawer);
+    pushPage({tab:t},!!fromDrawer);
   };
   window.goF=function(y,l){
     const fromDrawer=history.state&&history.state.siteLayer==="drawer";
+    saveCurrent();
     originalGoF(y,l);
-    setRouteState({tab:"bank",year:String(y||""),lesson:String(l==null?"":l)},!!fromDrawer);
+    pushPage({tab:"bank",year:String(y||""),lesson:String(l==null?"":l)},!!fromDrawer);
   };
   window.dr=function(open){
     if(open){
-      if(!drawerOpen())setRouteState({siteLayer:"drawer"},false);
+      if(!(history.state&&history.state.siteLayer==="drawer")){
+        saveCurrent();
+        pushPage({siteLayer:"drawer",tab:tab||"home"},false);
+      }
       originalDr(1);
       return;
     }
     originalDr(0);
     if(history.state&&history.state.siteLayer==="drawer"){
-      // A section selection replaces this entry synchronously in go/goF.
-      setTimeout(function(){
-        if(history.state&&history.state.siteLayer==="drawer"&&!suppressDrawerBack)history.back();
-      },0);
+      history.back();
     }
   };
   window.gsd=function(){
@@ -1265,39 +1284,34 @@ render=function(){if(tab==="design"){clearInterval(tid);renderDesignSettings();r
     originalGsd();
     setTimeout(function(){
       if(tab==="search"&&before!=="search"){
-        setRouteState({tab:"search",query:(document.getElementById("gs")||{}).value||""},false);
+        saveCurrent();
+        pushPage({tab:"search",query:(document.getElementById("gs")||{}).value||""},false);
       }else if(tab==="search"&&history.state&&history.state.tab==="search"){
-        setRouteState({tab:"search",query:(document.getElementById("gs")||{}).value||""},true);
+        history.replaceState(Object.assign({},history.state,{query:(document.getElementById("gs")||{}).value||""}),"",location.href);
       }
     },280);
   };
   window.addEventListener("popstate",function(event){
     const state=event.state||{};
-    if(drawerOpen())originalDr(0);
+    const overlay=document.getElementById("ov");
+    if(overlay&&getComputedStyle(overlay).display!=="none")originalDr(0);
     document.querySelectorAll(".drawer-group[open]").forEach(el=>el.removeAttribute("open"));
     if(state.siteNavigation){
-      const target=state.tab||"home";
-      if(target==="search"){
-        tab="search";
-        originalGo("home");
-        tab="search";
-        if(typeof window.runS==="function")window.runS(state.query||"");
-      }else if(target==="bank"&&state.year!==undefined){
-        originalGoF(state.year,state.lesson||"");
-      }else{
-        originalGo(target);
-      }
-    }else if(!state.siteNavigation){
-      originalGo("home");
+      if(state.siteLayer==="drawer"){originalDr(1);return;}
+      restore(state);
+    }else{
+      // Keep the app at its home entry instead of exposing stale browser history.
+      history.pushState({siteNavigation:true,tab:"home",navId:0},"",location.href);
+      originalDr(0);
     }
   });
-  // An expanded menu group is also a back-navigation layer.
   document.addEventListener("click",function(event){
     const summary=event.target.closest&&event.target.closest(".drawer-group>summary");
     if(!summary)return;
     const details=summary.parentElement;
     if(!details.open){
-      setRouteState({siteLayer:"details",detailsId:details.querySelector("span")?.textContent||""},false);
+      const state=currentState();
+      history.pushState(Object.assign({},state,{siteLayer:"details",detailsId:summary.textContent.trim()}),"",location.href);
     }else if(history.state&&history.state.siteLayer==="details"){
       history.back();
     }
