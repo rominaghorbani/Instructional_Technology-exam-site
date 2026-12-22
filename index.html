@@ -1318,4 +1318,82 @@ render=function(){if(tab==="design"){clearInterval(tid);renderDesignSettings();r
   },true);
 })();
 </script>
+
+<style id="home-hero-v1">
+#app .home-hero{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(230px,.85fr);gap:16px;align-items:center;margin:0 0 16px;padding:clamp(16px,2.8vw,24px);border:1px solid var(--bd);border-radius:20px;background:linear-gradient(125deg,var(--card),var(--soft));box-shadow:var(--shadow)}
+#app .home-hero-copy{min-width:0}
+#app .home-hero-eyebrow{display:inline-flex;align-items:center;gap:6px;color:var(--pr);font-size:11px;font-weight:800;margin-bottom:5px}
+#app .home-hero h2{margin:0;color:var(--tx);font-size:clamp(18px,2.5vw,23px);line-height:1.7}
+#app .home-hero-copy p{margin:5px 0 12px;color:var(--mu);font-size:12px;line-height:1.9}
+#app .home-hero-primary,#app .home-quick-submit{border:0;border-radius:11px;background:var(--pr);color:#fff;padding:9px 15px;font:inherit;font-size:12px;font-weight:750;cursor:pointer;min-height:42px}
+#app .home-hero-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;min-width:0}
+#app .home-hero-stat{min-width:0;padding:12px 8px;text-align:center;border:1px solid var(--bd);border-radius:13px;background:var(--card)}
+#app .home-hero-stat strong{display:block;color:var(--pr);font-size:clamp(17px,2.4vw,22px);line-height:1.5;font-variant-numeric:tabular-nums}
+#app .home-hero-stat span{display:block;color:var(--mu);font-size:10px;line-height:1.6}
+#app .home-quick-filter{grid-column:1/-1;border-top:1px solid var(--bd);padding-top:13px}
+#app .home-filter-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+#app .home-filter-head b{font-size:12px;color:var(--tx)}
+#app .home-filter-head span{font-size:10px;color:var(--mu)}
+#app .home-filter-controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:9px;align-items:end}
+#app .home-filter-controls label{display:grid;gap:4px;min-width:0}
+#app .home-filter-controls label span{font-size:10px;color:var(--mu)}
+#app .home-filter-controls select{width:100%;min-width:0;min-height:42px;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:11px;padding:8px 10px;font:inherit;font-size:12px}
+#app .home-quick-submit{white-space:nowrap}
+@media(max-width:680px){#app .home-hero{grid-template-columns:1fr;gap:12px;padding:15px;border-radius:16px}#app .home-hero-stats{grid-template-columns:repeat(3,minmax(0,1fr))}#app .home-hero-stat{padding:9px 5px}#app .home-quick-filter{padding-top:11px}#app .home-filter-controls{grid-template-columns:1fr 1fr}#app .home-quick-submit{grid-column:1/-1;width:100%}}
+@media(max-width:360px){#app .home-filter-controls{grid-template-columns:1fr}#app .home-quick-submit{grid-column:auto}}
+</style>
+<script id="home-hero-v1-script">
+(function(){
+  const previousRender=window.render;
+  if(typeof previousRender!=="function")return;
+  function safeText(value){
+    return String(value==null?"":value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+  }
+  window.homeHeroQuickFilter=function(){
+    const year=(document.getElementById("home-hero-year")||{}).value||"";
+    const lesson=(document.getElementById("home-hero-lesson")||{}).value||"";
+    if(typeof window.goF==="function")window.goF(year,lesson);
+  };
+  window.render=function(){
+    const result=previousRender.apply(this,arguments);
+    const app=document.getElementById("app");
+    if(tab!=="home"||!app||document.getElementById("home-hero"))return result;
+    const years=[...new Set(D.map(q=>Number(q[0])))].sort((a,b)=>b-a);
+    const lessons=[...new Set(D.map(q=>Number(q[2])))].sort((a,b)=>a-b);
+    const yearOptions=years.map(y=>'<option value="'+y+'">'+safeText(y.toLocaleString("fa-IR"))+'</option>').join("");
+    const lessonOptions=lessons.map(i=>'<option value="'+i+'">'+safeText(L[i])+'</option>').join("");
+    const questionCount=D.length.toLocaleString("fa-IR");
+    const lessonCount=lessons.length.toLocaleString("fa-IR");
+    const yearCount=years.length.toLocaleString("fa-IR");
+    const hero=document.createElement("section");
+    hero.id="home-hero";
+    hero.className="home-hero";
+    hero.setAttribute("aria-labelledby","home-hero-title");
+    hero.innerHTML=
+      '<div class="home-hero-copy">'+
+        '<span class="home-hero-eyebrow">مسیر مطالعه‌ی تو</span>'+
+        '<h2 id="home-hero-title">از کجا شروع کنیم؟</h2>'+
+        '<p>درس و سال آزمون را انتخاب کن و مستقیم به سؤال‌های موردنظرت برو؛ یا همه‌ی بانک سؤال را ببین.</p>'+
+        '<button type="button" class="home-hero-primary" onclick="go(\\'bank\\')">ورود به بانک سؤال</button>'+
+      '</div>'+
+      '<div class="home-hero-stats" aria-label="آمار بانک سؤال">'+
+        '<div class="home-hero-stat"><strong>'+questionCount+'</strong><span>سؤال موجود</span></div>'+
+        '<div class="home-hero-stat"><strong>'+lessonCount+'</strong><span>درس دارای سؤال</span></div>'+
+        '<div class="home-hero-stat"><strong>'+yearCount+'</strong><span>سال آزمون</span></div>'+
+      '</div>'+
+      '<div class="home-quick-filter">'+
+        '<div class="home-filter-head"><b>دسترسی سریع به فیلترها</b><span>انتخاب درس و سال، بدون بازکردن منو</span></div>'+
+        '<div class="home-filter-controls">'+
+          '<label><span>درس</span><select id="home-hero-lesson" aria-label="انتخاب درس"><option value="">همه‌ی درس‌ها</option>'+lessonOptions+'</select></label>'+
+          '<label><span>سال آزمون</span><select id="home-hero-year" aria-label="انتخاب سال آزمون"><option value="">همه‌ی سال‌ها</option>'+yearOptions+'</select></label>'+
+          '<button type="button" class="home-quick-submit" onclick="homeHeroQuickFilter()">نمایش سؤال‌ها</button>'+
+        '</div>'+
+      '</div>';
+    app.insertBefore(hero,app.firstChild);
+    return result;
+  };
+  window.render();
+})();
+</script>
+
 </body></html>
