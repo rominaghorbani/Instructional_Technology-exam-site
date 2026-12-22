@@ -1022,4 +1022,57 @@ render=function(){if(tab==="design"){clearInterval(tid);renderDesignSettings();r
 })();
 
 </script>
+
+<style id="search-stability-v4">
+  body>header.search-focused,
+  body>header.search-focused.header-hidden{transform:translateY(0)!important}
+  #gs{display:block!important;position:relative;z-index:60;pointer-events:auto!important;touch-action:manipulation;-webkit-appearance:none;appearance:none;user-select:text;-webkit-user-select:text}
+  #gs:focus{outline:2px solid rgba(255,255,255,.8);outline-offset:2px}
+  @media(max-width:600px){body>header{padding-bottom:12px!important}#gs{font-size:16px!important;min-height:44px!important;line-height:1.5!important}}
+</style>
+<script id="search-performance-v4">
+(()=>{
+ const input=document.getElementById("gs"),header=document.querySelector("body>header");
+ if(!input||!header)return;
+ input.type="text";
+ for(const [k,v] of Object.entries({inputmode:"search",enterkeyhint:"search",autocomplete:"off",autocapitalize:"off",spellcheck:"false"}))input.setAttribute(k,v);
+ input.addEventListener("focus",()=>header.classList.add("search-focused"));
+ input.addEventListener("blur",()=>header.classList.remove("search-focused"));
+ let timer=0,composing=false,lastQuery="";
+ const perform=()=>{
+  const query=input.value.trim();
+  if(query===lastQuery)return;
+  lastQuery=query;
+  if(!query){if(tab==="search")go("home");return}
+  tab="search";runS(query);
+ };
+ window.gsd=function(){if(composing)return;clearTimeout(timer);timer=setTimeout(perform,180)};
+ input.addEventListener("compositionstart",()=>{composing=true;clearTimeout(timer)});
+ input.addEventListener("compositionend",()=>{composing=false;window.gsd()});
+ input.addEventListener("keydown",event=>{
+  if(event.key==="Enter"){clearTimeout(timer);perform()}
+  if(event.key==="Escape"&&input.value){input.value="";window.gsd()}
+ });
+ window.runS=function(query){
+  const normalized=SEARCH_N(query);
+  if(!normalized)return;
+  const tokens=[...new Set(SEARCH_TOKENS(query))].filter(Boolean),docs=searchDocs(),matches=[];
+  for(let i=0;i<docs.length;i++){
+   const doc=docs[i],all=doc.all,title=doc.title;
+   let hits=0,score=0;
+   if(all.includes(normalized))score+=70;
+   if(title.includes(normalized))score+=35;
+   for(const token of tokens){if(all.includes(token)){hits++;score+=8}}
+   const required=tokens.length<=1?1:Math.max(1,Math.ceil(tokens.length*.6));
+   if(score>0&&(all.includes(normalized)||hits>=required))matches.push({q:D[i],score:score+(hits===tokens.length?5:0)});
+  }
+  matches.sort((a,b)=>b.score-a.score);
+  const total=matches.length,visible=matches.slice(0,180);
+  const safeQuery=String(query).replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
+  document.getElementById("app").innerHTML='<div class="bar"><span class="chip">🔎 «'+safeQuery+'» — '+total.toLocaleString("fa-IR")+' نتیجه'+(total>180?' · نمایش ۱۸۰ نتیجه‌ی مرتبط‌تر':'')+'</span></div><div id="list"></div>';
+  show(visible.map(item=>item.q));
+ };
+})();
+</script>
+
 </body></html>
