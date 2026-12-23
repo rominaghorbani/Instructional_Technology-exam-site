@@ -346,15 +346,15 @@ const YS=[1405,1404,1403,1402,1401,1400,1399,1398,1397,1396,1395];
 function dr(o){$("#dw").style.transform=o?"none":"translateX(105%)";$("#ov").style.display=o?"block":"none"}
 function nav(){
  const close=`<div class="drawer-top"><div><b>فهرست</b><small>دسترسی سریع به بخش‌های سایت</small></div><button class="drawer-close" onclick="dr(0)" aria-label="بستن منو">✕</button></div>`;
- const primary=T.map(t=>`<button class="o drawer-primary" onclick="dr(0);go('${t[0]}')">${t[1]}</button>`).join("");
- const years=YS.map(y=>`<button class="o drawer-subitem" onclick="dr(0);goF('${y}','')"><span>آزمون ${y}</span><small>${D.filter(q=>q[0]==y).length} سؤال</small></button>`).join("");
- const subjects=L.map((x,i)=>!KEEP.includes(i)?"":`<button class="o drawer-subitem" onclick="dr(0);goF('',${i})"><span>${x}</span><small>${D.filter(q=>q[2]==i).length} سؤال</small></button>`).join("");
+ const primary=T.map(t=>`<button class="o drawer-primary" onclick="go('${t[0]}')">${t[1]}</button>`).join("");
+ const years=YS.map(y=>`<button class="o drawer-subitem" onclick="goF('${y}','')"><span>آزمون ${y}</span><small>${D.filter(q=>q[0]==y).length} سؤال</small></button>`).join("");
+ const subjects=L.map((x,i)=>!KEEP.includes(i)?"":`<button class="o drawer-subitem" onclick="goF('',${i})"><span>${x}</span><small>${D.filter(q=>q[2]==i).length} سؤال</small></button>`).join("");
  $("#dw").innerHTML=close+`<div class="drawer-primary-list">${primary}</div>
  <div class="drawer-divider"></div>
  <details class="drawer-group"><summary><span>آزمون‌ها</span><small>${YS.length} سال</small></summary><div class="drawer-group-content">${years}</div></details>
  <details class="drawer-group"><summary><span>درس‌ها</span><small>${L.filter((x,i)=>KEEP.includes(i)).length} درس</small></summary><div class="drawer-group-content">${subjects}</div></details>
  <div class="drawer-divider"></div>
- <button class="o drawer-settings" onclick="dr(0);go('design')"><span>⚙️ تنظیمات</span><small>ظاهر، رنگ، صدا و دسترس‌پذیری</small></button>`;
+ <button class="o drawer-settings" onclick="go('design')"><span>⚙️ تنظیمات</span><small>ظاهر، رنگ، صدا و دسترس‌پذیری</small></button>`;
 }
 function goF(y,l){tab="bank";render();$("#fy").value=y;$("#fl").value=l;tpc();flt();scrollTo(0,0)}
 function go(t){tab=t;if(t==="design"&&typeof renderDesignSettings==="function"){clearInterval(tid);renderDesignSettings()}else{render()}scrollTo(0,0)}
@@ -1309,17 +1309,9 @@ render=function(){if(tab==="design"){clearInterval(tid);renderDesignSettings();r
       originalDr(0);
     }
   });
-  document.addEventListener("click",function(event){
-    const summary=event.target.closest&&event.target.closest(".drawer-group>summary");
-    if(!summary)return;
-    const details=summary.parentElement;
-    if(!details.open){
-      const state=currentState();
-      history.pushState(Object.assign({},state,{siteLayer:"details",detailsId:summary.textContent.trim()}),"",location.href);
-    }else if(history.state&&history.state.siteLayer==="details"){
-      history.back();
-    }
-  },true);
+  // Keep native drawer accordions out of browser history. A history.back()
+  // here races with page navigation and can overwrite the newly rendered view.
+
 })();
 </script>
 </body></html>
