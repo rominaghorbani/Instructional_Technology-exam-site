@@ -357,7 +357,7 @@ function nav(){
  <button class="o drawer-settings" onclick="dr(0);go('design')"><span>⚙️ تنظیمات</span><small>ظاهر، رنگ، صدا و دسترس‌پذیری</small></button>`;
 }
 function goF(y,l){tab="bank";render();$("#fy").value=y;$("#fl").value=l;tpc();flt();scrollTo(0,0)}
-function go(t){tab=t;render();scrollTo(0,0)}
+function go(t){tab=t;if(t==="design"&&typeof renderDesignSettings==="function"){clearInterval(tid);renderDesignSettings()}else{render()}scrollTo(0,0)}
 const SK=q=>(q[10]&&q[11])?q[0]+"|"+q[11]:"";
 let passageUnitCache=null;
 function unitsOf(list){
