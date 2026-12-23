@@ -1209,7 +1209,7 @@ render=function(){if(tab==="design"){clearInterval(tid);renderDesignSettings();r
   const safeQuery=String(query).replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
   document.getElementById("app").innerHTML='<div class="bar"><span class="chip">🔎 «'+safeQuery+'» — '+rows.length.toLocaleString("fa-IR")+' نتیجه ('+direct.toLocaleString("fa-IR")+' تطبیق مستقیم، '+related.toLocaleString("fa-IR")+' مرتبط با مبحث)'+(rows.length>240?' · نمایش ۲۴۰ نتیجه‌ی برتر':'')+'</span></div><div id="list"></div>';
   show(visible.map(item=>item.q));
-
+ };
 })();
 </script>
 
