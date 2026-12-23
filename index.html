@@ -1255,12 +1255,16 @@ render=function(){if(tab==="design"){clearInterval(tid);renderDesignSettings();r
   }
   window.go=function(t){
     const fromDrawer=history.state&&history.state.siteLayer==="drawer";
+    // Close the drawer visually without calling dr(0): dr(0) invokes history.back(),
+    // whose asynchronous popstate restore can overwrite the page rendered just below.
+    if(fromDrawer) originalDr(0);
     saveCurrent();
     originalGo(t);
     pushPage({tab:t},!!fromDrawer);
   };
   window.goF=function(y,l){
     const fromDrawer=history.state&&history.state.siteLayer==="drawer";
+    if(fromDrawer) originalDr(0);
     saveCurrent();
     originalGoF(y,l);
     pushPage({tab:"bank",year:String(y||""),lesson:String(l==null?"":l)},!!fromDrawer);
