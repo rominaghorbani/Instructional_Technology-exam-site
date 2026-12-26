@@ -1242,6 +1242,20 @@ render=function(){if(tab==="design"){clearInterval(tid);renderDesignSettings();r
    const rawTokens=[...new Set(SEARCH_TOKENS(query))].filter(Boolean);
    const expanded=[normalized,...(SEARCH_SYNONYMS[normalized]||[]).map(SEARCH_N)];
    const tokens=[...new Set(rawTokens.concat(expanded.flatMap(SEARCH_TOKENS)))].filter(Boolean);
+   // Treat an explicit "سؤال N" query as a question-number lookup, not a loose text search.
+   const numberQuery=normalized.replace(/[۰-۹]/g,ch=>String("۰۱۲۳۴۵۶۷۸۹".indexOf(ch))).replace(/[٠-٩]/g,ch=>String("٠١٢٣٤٥٦٧٨٩".indexOf(ch)));
+   const questionNumberMatch=numberQuery.match(/(?:^|\\s)سوال\\s*(\\d+)/);
+   if(questionNumberMatch){
+    const requestedNumber=Number(questionNumberMatch[1]);
+    const yearMatch=numberQuery.match(/(?:^|\\s)(14\\d{2})(?:$|\\s)/);
+    const requestedYear=yearMatch?Number(yearMatch[1]):null;
+    const exactQuestions=D.map((q,i)=>({q,i})).filter(item=>
+     Number(item.q[1])===requestedNumber&&(!requestedYear||Number(item.q[0])===requestedYear)
+    );
+    const rows=exactQuestions.map(item=>({q:item.q,i:item.i,score:100,kind:"direct"}));
+    renderSearchResults(query,rows,false);
+    return;
+   }
    const docs=searchDocs(),matches=new Map();
 
    // Direct matching: title, question, options and explanations.
