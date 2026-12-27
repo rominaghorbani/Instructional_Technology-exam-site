@@ -1143,6 +1143,26 @@ render=function(){if(tab==="design"){clearInterval(tid);renderDesignSettings();r
   #gs:focus{outline:2px solid rgba(255,255,255,.8);outline-offset:2px}
   @media(max-width:600px){body>header{padding-bottom:12px!important}#gs{font-size:16px!important;min-height:44px!important;line-height:1.5!important}}
 </style>
+
+<style id="advanced-search-filters-v1">
+.search-filter-panel{margin:10px 0 16px;padding:12px 14px;border:1px solid var(--bd);border-radius:15px;background:var(--card);box-shadow:var(--shadow)}
+.search-filter-panel>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;font-size:14px;font-weight:750;list-style:none}
+.search-filter-panel>summary::-webkit-details-marker{display:none}
+.search-filter-panel>summary:after{content:"＋";color:var(--mu);font-size:18px}
+.search-filter-panel[open]>summary:after{content:"−"}
+.search-filter-count{font-size:11px;font-weight:500;color:var(--pr);background:var(--soft);border-radius:99px;padding:3px 9px;margin-right:auto}
+.search-filter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.search-filter-grid label{display:flex;flex-direction:column;gap:5px;min-width:0;font-size:12px;font-weight:700}
+.search-filter-grid label small{font-weight:400;color:var(--mu);font-size:10px;line-height:1.6}
+.search-filter-grid select{width:100%;min-width:0;max-width:none!important;background:var(--bg);font-size:12px;min-height:42px}
+.search-filter-grid select[multiple]{height:116px;padding:5px}
+.search-filter-grid select[multiple] option{padding:5px;border-radius:6px}
+.search-filter-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+.search-filter-actions .btn{font-size:12px}
+.search-filter-hint{font-size:10px;color:var(--mu)}
+@media(max-width:560px){.search-filter-grid{grid-template-columns:1fr 1fr;gap:9px}.search-filter-grid label{font-size:11px}.search-filter-hint{flex:1 1 100%}}
+@media(max-width:360px){.search-filter-grid{grid-template-columns:1fr}}
+</style>
 <script id="search-performance-v4">
 (()=>{
  const input=document.getElementById("gs"),header=document.querySelector("body>header");
@@ -1219,20 +1239,86 @@ render=function(){if(tab==="design"){clearInterval(tid);renderDesignSettings();r
    return responsiveTopicMapPromise;
   }
 
-  function renderSearchResults(query,rows,loading){
-   const direct=rows.filter(x=>x.kind==="direct").length;
-   const related=rows.length-direct;
-   const visible=rows.slice(0,240);
-   const safeQuery=String(query).replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
+  let currentSearchRows=[];
+  let currentSearchQuery="";
+  const searchFilterState={lessons:[],years:[],mode:"all",sort:"relevance"};
+
+  function readSearchFilters(){
+   const lesson=document.getElementById("search-lessons");
+   const year=document.getElementById("search-years");
+   const mode=document.getElementById("search-kind");
+   const sort=document.getElementById("search-sort");
+   if(lesson)searchFilterState.lessons=Array.from(lesson.selectedOptions).map(o=>Number(o.value));
+   if(year)searchFilterState.years=Array.from(year.selectedOptions).map(o=>Number(o.value));
+   if(mode)searchFilterState.mode=mode.value;
+   if(sort)searchFilterState.sort=sort.value;
+  }
+
+  function renderFilteredSearchResults(loading){
+   const rows=currentSearchRows;
+   let filtered=rows.filter(item=>{
+    const q=item.q;
+    if(searchFilterState.mode==="direct"&&item.kind!=="direct")return false;
+    if(searchFilterState.mode==="related"&&item.kind==="direct")return false;
+    if(searchFilterState.lessons.length&&!searchFilterState.lessons.includes(Number(q[2])))return false;
+    if(searchFilterState.years.length&&!searchFilterState.years.includes(Number(q[0])))return false;
+    return true;
+   });
+   if(searchFilterState.sort==="year-desc")filtered.sort((a,b)=>Number(b.q[0])-Number(a.q[0])||b.score-a.score);
+   else if(searchFilterState.sort==="year-asc")filtered.sort((a,b)=>Number(a.q[0])-Number(b.q[0])||b.score-a.score);
+   else filtered.sort((a,b)=>b.score-a.score);
+
+   const direct=filtered.filter(x=>x.kind==="direct").length;
+   const related=filtered.length-direct;
+   const visible=filtered.slice(0,240);
+   const safeQuery=String(currentSearchQuery).replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
+   const lessonOptions=[...new Set(D.map(q=>Number(q[2])))].filter(i=>KEEP.includes(i)).sort((a,b)=>a-b)
+    .map(i=>'<option value="'+i+'" '+(searchFilterState.lessons.includes(i)?'selected':'')+'>'+L[i]+'</option>').join("");
+   const yearOptions=[...new Set(D.map(q=>Number(q[0])))].sort((a,b)=>b-a)
+    .map(y=>'<option value="'+y+'" '+(searchFilterState.years.includes(y)?'selected':'')+'>'+y.toLocaleString("fa-IR")+'</option>').join("");
+   const active=searchFilterState.lessons.length+searchFilterState.years.length+
+    (searchFilterState.mode!=="all"?1:0)+(searchFilterState.sort!=="relevance"?1:0);
    document.getElementById("app").innerHTML=
-    '<div class="bar"><span class="chip">🔎 «'+safeQuery+'» — '+
-    rows.length.toLocaleString("fa-IR")+' نتیجه ('+
-    direct.toLocaleString("fa-IR")+' تطبیق مستقیم، '+
-    related.toLocaleString("fa-IR")+' مرتبط با مبحث)'+
-    (rows.length>240?' · نمایش ۲۴۰ نتیجه‌ی برتر':'')+
-    (loading?' · در حال تکمیل نتایج مرتبط…':'')+
-    '</span></div><div id="list"></div>';
+    '<section class="search-results-head">'+
+     '<div class="bar"><span class="chip">🔎 «'+safeQuery+'» — '+filtered.length.toLocaleString("fa-IR")+
+      ' نتیجه ('+direct.toLocaleString("fa-IR")+' تطبیق دقیق، '+related.toLocaleString("fa-IR")+' مرتبط)'+
+      (filtered.length>240?' · نمایش ۲۴۰ نتیجه‌ی برتر':'')+
+      (loading?' · در حال تکمیل نتایج مرتبط…':'')+'</span></div>'+
+     '<details class="search-filter-panel" open>'+
+      '<summary>فیلتر و مرتب‌سازی نتایج <span class="search-filter-count">'+(active?active.toLocaleString("fa-IR")+' فیلتر فعال':'بدون فیلتر')+'</span></summary>'+
+      '<div class="search-filter-grid">'+
+       '<label>نوع نتیجه<select id="search-kind" onchange="applySearchFilters()">'+
+        '<option value="all" '+(searchFilterState.mode==="all"?'selected':'')+'>همه نتایج</option>'+
+        '<option value="direct" '+(searchFilterState.mode==="direct"?'selected':'')+'>فقط عبارت دقیق</option>'+
+        '<option value="related" '+(searchFilterState.mode==="related"?'selected':'')+'>فقط موضوعات مرتبط</option></select></label>'+
+       '<label>مرتب‌سازی<select id="search-sort" onchange="applySearchFilters()">'+
+        '<option value="relevance" '+(searchFilterState.sort==="relevance"?'selected':'')+'>بیشترین ارتباط</option>'+
+        '<option value="year-desc" '+(searchFilterState.sort==="year-desc"?'selected':'')+'>جدیدترین سال</option>'+
+        '<option value="year-asc" '+(searchFilterState.sort==="year-asc"?'selected':'')+'>قدیمی‌ترین سال</option></select></label>'+
+       '<label>درس‌ها <small>برای انتخاب چند درس، چند مورد را انتخاب کن.</small><select id="search-lessons" multiple size="4" onchange="applySearchFilters()">'+lessonOptions+'</select></label>'+
+       '<label>سال‌ها <small>امکان انتخاب چند سال وجود دارد.</small><select id="search-years" multiple size="4" onchange="applySearchFilters()">'+yearOptions+'</select></label>'+
+      '</div><div class="search-filter-actions"><button class="btn" type="button" onclick="clearSearchFilters()">حذف همه فیلترها</button>'+
+       '<span class="search-filter-hint">برای انتخاب چند گزینه، در رایانه Ctrl یا در موبایل گزینه‌ها را جداگانه لمس کن.</span></div>'+
+     '</details>'+
+    '</section><div id="list"></div>';
    show(visible.map(item=>item.q));
+  }
+
+  window.applySearchFilters=function(){
+   readSearchFilters();
+   renderFilteredSearchResults(false);
+  };
+  window.clearSearchFilters=function(){
+   searchFilterState.lessons=[];
+   searchFilterState.years=[];
+   searchFilterState.mode="all";
+   searchFilterState.sort="relevance";
+   renderFilteredSearchResults(false);
+  };
+  function renderSearchResults(query,rows,loading){
+   currentSearchQuery=query;
+   currentSearchRows=rows.slice();
+   renderFilteredSearchResults(loading);
   }
 
   window.runS=async function(query){
@@ -1268,7 +1354,7 @@ render=function(){if(tab==="design"){clearInterval(tid);renderDesignSettings();r
     }
     const required=tokens.length<=1?1:Math.max(1,Math.ceil(Math.min(rawTokens.length,tokens.length)*.45));
     if(score>0&&(expanded.some(e=>e&&doc.all.includes(e))||hits>=required)){
-     matches.set(i,{q:D[i],i,score:score+(hits===tokens.length?5:0),kind:"direct"});
+     matches.set(i,{q:D[i],i,score:score+(hits===tokens.length?5:0),kind:doc.all.includes(normalized)?"direct":"related"});
     }
    }
 
