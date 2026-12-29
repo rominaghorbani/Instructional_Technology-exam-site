@@ -216,6 +216,31 @@ header{background:linear-gradient(120deg,var(--pr),var(--accent2))!important}
  #app .design-actions .btn{flex:1 1 44%;white-space:normal}
 }
 </style>
+
+<style id="starred-review-v1-style">
+.star-question-row{display:flex;justify-content:flex-start;margin:0 0 8px}
+.star-toggle{border:1px solid var(--bd);background:var(--soft);color:var(--tx);border-radius:9px;padding:5px 9px;font:inherit;font-size:11px;line-height:1.6;white-space:nowrap;cursor:pointer;flex:0 0 auto}
+.star-toggle.active{border-color:#d6a52b;background:rgba(214,165,43,.13);color:#b17a00}
+.star-option-row{display:flex;align-items:stretch;gap:6px;min-width:0}
+.star-option-row>.o{flex:1;min-width:0}
+.star-option-toggle{align-self:center;min-width:37px;min-height:37px;font-size:17px;padding:4px}
+.starred-page{max-width:900px;margin:10px auto 28px}
+.starred-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:8px 0 14px}
+.starred-head h2{font-size:20px;margin:0}.starred-head p{font-size:12px;color:var(--mu);margin:3px 0}
+.starred-filters{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;margin:12px 0}
+.starred-filters input,.starred-filters select{width:100%;min-width:0;max-width:none!important}
+.starred-group{border:1px solid var(--bd);border-radius:15px;background:var(--card);margin:12px 0;overflow:hidden}
+.starred-group>h3{font-size:14px;margin:0;padding:11px 14px;background:var(--soft);border-bottom:1px solid var(--bd)}
+.starred-category{padding:10px 13px 13px}
+.starred-category h4{font-size:12px;color:var(--pr);margin:3px 0 9px}
+.starred-entry{border:1px solid var(--bd);border-radius:12px;padding:11px;margin:8px 0;min-width:0}
+.starred-entry .meta{margin-bottom:7px}
+.starred-entry p{margin:6px 0;font-size:13px;overflow-wrap:anywhere}
+.starred-entry .starred-option-text{padding:8px 10px;border-radius:9px;background:var(--soft);font-size:13px;margin:8px 0}
+.starred-entry-actions{display:flex;justify-content:flex-end;gap:7px;margin-top:8px}
+.starred-empty{text-align:center;padding:30px 14px;color:var(--mu)}
+@media(max-width:600px){.starred-filters{grid-template-columns:1fr 1fr}.starred-filters input{grid-column:1/-1}.starred-head h2{font-size:18px}}
+</style>
 </head><body>
 <header style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;position:sticky;top:0;z-index:20"><button onclick="dr(1)" aria-label="منو" style="background:rgba(255,255,255,.2);border:0;color:#fff;font-size:26px;border-radius:10px;padding:2px 12px;cursor:pointer">☰</button><div class="brand-copy"><h1>تمرین‌گاه ارشد علوم تربیتی</h1><p>بانک سؤال، تحلیل پاسخ و مرور هدفمند</p></div><input id="gs" type="search" placeholder="جست‌وجو در همه سؤال‌ها و مباحث…" oninput="gsd()" style="flex:1 1 100%;border:0;border-radius:12px;padding:8px 14px;background:rgba(255,255,255,.95);color:#1d1b33;font:inherit"></header>
 <div id="ov" onclick="dr(0)" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:30"></div>
@@ -341,7 +366,7 @@ const G=gm();const rel=new Map();CLS.forEach((c,gi)=>{const ks=c[0].split("|").m
 rows.forEach(r=>{if(!r.dir&&rel.has(r.i)){r.v=rel.get(r.i)}});
 const hits=rows.filter(r=>r.dir||(rel.has(r.i)&&r.v>0)).sort((a,b)=>(b.dir-a.dir)||(b.v-a.v));const dirs=hits.filter(r=>r.dir),rels=hits.filter(r=>!r.dir).slice(0,40);const nd=dirs.length;const sc=dirs.concat(rels).slice(0,220).map(r=>r.x);
 $("#app").innerHTML=`<div class="bar"><span class="chip">🔍 «${q}» — ${nd} سؤال شامل این عبارت + ${rels.length} سؤال هم‌مبحث (حتی اگر این کلمه در آن‌ها نباشد)</span></div><div id="list"></div>`;show(sc)}
-const T=[["home","🏠 شروع"],["bank","📚 بانک سؤال"],["review","🧠 دفترچه اشتباهات"],["stats","📊 عملکرد من"]];
+const T=[["home","🏠 شروع"],["bank","📚 بانک سؤال"],["review","🧠 دفترچه اشتباهات"],["stats","📊 عملکرد من"],["starred","⭐ ستاره‌دار"]];
 const YS=[1405,1404,1403,1402,1401,1400,1399,1398,1397,1396,1395];
 function dr(o){$("#dw").style.transform=o?"none":"translateX(105%)";$("#ov").style.display=o?"block":"none"}
 function nav(){
@@ -381,7 +406,7 @@ function unitsOf(list){
   });
   return units;
 }
-function qcard(q,i,inset){const[y,n,l,tp,tx,o,a,ex,tip,w,en,ps]=q;const qid=D.indexOf(q);return`<div class="card" id="c${i}" data-qid="${qid}"><div class="meta"><b>${y}</b><b>سؤال ${n}</b><b>${L[l]}</b><span id="tp${i}" hidden>مبحث: ${tp}</span></div>${(ps&&!inset)?`<details class="en" style="margin:4px 0"><summary style="cursor:pointer;color:var(--pr)">📄 Passage</summary><p>${PS[ps]}</p></details>`:""}<div class="q ${en?'en':''}">${tx}</div>${o.map((x,k)=>`<button class="o ${en?'en':''}" onclick="ans(${i},${k+1})">${k+1}) ${x}</button>`).join("")}${inset?"":`<div class="bar"><button class="chip" id="tb${i}" onclick="ctm(${i})">⏱ شروع تایمر ۴۱ ثانیه برای این تست</button></div>`}<div class="ex" id="e${i}" hidden></div></div>`}
+function qcard(q,i,inset){const[y,n,l,tp,tx,o,a,ex,tip,w,en,ps]=q;const qid=D.indexOf(q),sid=String(y)+"#"+String(n),marked=isStarQuestion(sid);return `<div class="card" id="c${i}" data-qid="${qid}"><div class="meta"><b>${y}</b><b>سؤال ${n}</b><b>${L[l]}</b><span id="tp${i}" hidden>مبحث: ${tp}</span></div><div class="star-question-row"><button type="button" class="star-toggle ${marked?'active':''}" data-star-question="${sid}" onclick="toggleStarQuestion('${sid}')">${marked?'★ در ستاره‌دار':'☆ افزودن تست به ستاره‌دار'}</button></div>${(ps&&!inset)?`<details class="en" style="margin:4px 0"><summary style="cursor:pointer;color:var(--pr)">📄 Passage</summary><p>${PS[ps]}</p></details>`:""}<div class="q ${en?'en':''}">${tx}</div>${o.map((x,k)=>{const optionMarked=isStarOption(sid,k+1);return `<div class="star-option-row"><button class="o ${en?'en':''}" onclick="ans(${i},${k+1})">${k+1}) ${x}</button><button type="button" class="star-toggle star-option-toggle ${optionMarked?'active':''}" data-star-option="${sid}:${k+1}" aria-label="ستاره‌دار کردن گزینه ${k+1}" title="افزودن جداگانه به ستاره‌دار" onclick="toggleStarOption('${sid}',${k+1})">${optionMarked?'★':'☆'}</button></div>`}).join("")}${inset?"":`<div class="bar"><button class="chip" id="tb${i}" onclick="ctm(${i})">⏱ شروع تایمر ۴۱ ثانیه برای این تست</button></div>`}<div class="ex" id="e${i}" hidden></div></div>`}
 function ucard(u,base,noTimer){const n=u.length,ps=u[0][11],cl=u[0][3].indexOf("Cloze")>=0||ps==="m2c"||ps==="n9c"||ps==="a3"||ps==="c5"||ps==="q4c"||ps==="z0c"||ps==="k1c";return`<div class="card set" id="u${base}" style="border:2px solid var(--pr)"><div class="meta"><b>${u[0][0]}</b><b>مجموعه‌ی پیوسته: سؤال ${u[0][1]} تا ${u[n-1][1]} (${n} تست)</b><b>${L[0]}</b></div><div class="en" style="margin:4px 0;padding:6px;border-radius:8px;background:rgba(127,127,127,.08)"><b style="color:var(--pr)">📄 ${cl?"Cloze Passage":"Passage"} — متن مشترک این ${n} تست</b><p>${PS[ps]}</p></div>${u.map((q,j)=>qcard(q,base+j,1)).join("")}${noTimer?"":`<div class="bar"><button class="chip" id="stb${base}" onclick="stm(${base},${n})">⏱ شروع تایمر ${41*n} ثانیه برای این مجموعه (${n} تست × ۴۱)</button></div>`}</div>`}
 function stm(base,n){const key="s"+base;clearInterval(tids[key]);let r=41*n;const b=$("#stb"+base);const f=()=>{let all=true;for(let j=0;j<n;j++){const c=$("#c"+(base+j));if(c&&!c.dataset.d)all=false}if(all){clearInterval(tids[key]);if(b){b.textContent="✓ مجموعه پاسخ داده شد";b.style.color="var(--ok)"}return}if(b){b.textContent="⏱ "+r+" ثانیه باقی‌مانده";b.style.color=r<=10?"var(--no)":"var(--pr)"}if(r--<=0){clearInterval(tids[key]);if(b)b.textContent="⌛ زمان تمام شد";for(let j=0;j<n;j++){const c=$("#c"+(base+j));if(c&&!c.dataset.d)ans(base+j,0)}}};f();tids[key]=setInterval(f,1000)}
 function ctm(i){clearInterval(tids[i]);let n=41;const b=$("#tb"+i);const f=()=>{if(b){b.textContent="⏱ "+n+" ثانیه باقی‌مانده";b.style.color=n<=10?"var(--no)":"var(--pr)"}if(n--<=0){clearInterval(tids[i]);if(b)b.textContent="⌛ زمان تمام شد";ans(i,0)}};f();tids[i]=setInterval(f,1000)}
@@ -1520,5 +1545,93 @@ render=function(){if(tab==="design"){clearInterval(tid);renderDesignSettings();r
   // here races with page navigation and can overwrite the newly rendered view.
 
 })();
+</script>
+
+<script id="starred-review-v1-script">
+/* فهرست ستاره‌دار مستقل از عملکرد و دفترچه اشتباهات نگهداری می‌شود. */
+const STARRED_STORAGE_KEY="eduExam.starredItems.v1";
+function loadStarredData(){
+ try{
+  const raw=JSON.parse(localStorage.getItem(STARRED_STORAGE_KEY)||"{}");
+  return {questions:raw&&raw.questions&&typeof raw.questions==="object"&&!Array.isArray(raw.questions)?raw.questions:{},
+          options:raw&&raw.options&&typeof raw.options==="object"&&!Array.isArray(raw.options)?raw.options:{}};
+ }catch(e){return {questions:{},options:{}}}
+}
+let starredData=loadStarredData();
+function saveStarredData(){try{localStorage.setItem(STARRED_STORAGE_KEY,JSON.stringify(starredData));return true}catch(e){return false}}
+function isStarQuestion(id){return Object.prototype.hasOwnProperty.call(starredData.questions,id)}
+function isStarOption(id,n){return !!(starredData.options[id]&&Object.prototype.hasOwnProperty.call(starredData.options[id],String(n)))}
+function syncStarControls(id){
+ document.querySelectorAll("[data-star-question]").forEach(el=>{if(el.dataset.starQuestion===id){const on=isStarQuestion(id);el.classList.toggle("active",on);el.textContent=on?"★ در ستاره‌دار":"☆ افزودن تست به ستاره‌دار"}});
+ document.querySelectorAll("[data-star-option]").forEach(el=>{const key=el.dataset.starOption||"",prefix=id+":";if(key.startsWith(prefix)){const n=key.slice(prefix.length),on=isStarOption(id,n);el.classList.toggle("active",on);el.textContent=on?"★":"☆"}});
+}
+function toggleStarQuestion(id){
+ if(isStarQuestion(id))delete starredData.questions[id];else starredData.questions[id]=Date.now();
+ saveStarredData();syncStarControls(id);if(tab==="starred")renderStarred();
+}
+function toggleStarOption(id,n){
+ if(!starredData.options[id])starredData.options[id]={};
+ const key=String(n);
+ if(isStarOption(id,key)){delete starredData.options[id][key];if(!Object.keys(starredData.options[id]).length)delete starredData.options[id]}
+ else starredData.options[id][key]=Date.now();
+ saveStarredData();syncStarControls(id);if(tab==="starred")renderStarred();
+}
+function removeStarredQuestion(id){delete starredData.questions[id];saveStarredData();renderStarred()}
+function removeStarredOption(id,n){if(starredData.options[id]){delete starredData.options[id][String(n)];if(!Object.keys(starredData.options[id]).length)delete starredData.options[id]}saveStarredData();renderStarred()}
+function clearAllStarred(){
+ if(!confirm("همه تست‌ها و گزینه‌های ستاره‌دار پاک شوند؟ این کار روی عملکرد و دفترچه اشتباهات اثری ندارد."))return;
+ starredData={questions:{},options:{}};saveStarredData();renderStarred();
+}
+function filterStarredView(){
+ const query=studyEscape((document.getElementById("starred-search")||{}).value||"").toLocaleLowerCase("fa-IR");
+ const lesson=(document.getElementById("starred-lesson")||{}).value||"";
+ const year=(document.getElementById("starred-year")||{}).value||"";
+ document.querySelectorAll(".starred-group").forEach(group=>{
+  let visible=0;
+  group.querySelectorAll(".starred-entry").forEach(entry=>{
+   const match=(!query||(entry.dataset.search||"").toLocaleLowerCase("fa-IR").includes(query))&&(!lesson||entry.dataset.lesson===lesson)&&(!year||entry.dataset.year===year);
+   entry.hidden=!match;if(match)visible++;
+  });
+  group.hidden=!visible;
+  group.querySelectorAll(".starred-category").forEach(cat=>{cat.hidden=!cat.querySelector(".starred-entry:not([hidden])")});
+ });
+ const count=document.getElementById("starred-visible-count");if(count)count.textContent=visibleStarredCount().toLocaleString("fa-IR")+" مورد";
+}
+function visibleStarredCount(){return document.querySelectorAll(".starred-entry:not([hidden])").length}
+function renderStarred(){
+ const app=document.getElementById("app");if(!app)return;
+ const qEntries=Object.keys(starredData.questions).map(id=>({id,q:studyQuestionFromId(id)})).filter(x=>x.q);
+ const oEntries=[];
+ Object.entries(starredData.options).forEach(([id,opts])=>{const q=studyQuestionFromId(id);if(!q)return;Object.keys(opts||{}).forEach(n=>{const index=Number(n)-1;if(index>=0&&index<q[5].length)oEntries.push({id,q,n:Number(n),option:q[5][index]})})});
+ const total=qEntries.length+oEntries.length;
+ if(!total){
+  app.innerHTML='<div class="starred-page"><div class="starred-head"><div><h2>⭐ ستاره‌دار</h2><p>تست‌ها و گزینه‌هایی که برای مرور جداگانه نشان کرده‌ای</p></div><button class="btn" onclick="go(\'bank\')">بانک سؤال</button></div><div class="starred-empty"><div style="font-size:32px">☆</div><b>هنوز موردی ستاره‌دار نکرده‌ای.</b><p>در بانک سؤال، کنار هر تست یا هر گزینه، دکمهٔ ستاره را بزن.</p><button class="btn p" onclick="go(\'bank\')">رفتن به بانک سؤال</button></div></div>';return;
+ }
+ const groups=new Map();
+ function groupFor(q){const key=String(q[2])+"|"+String(q[0]);if(!groups.has(key))groups.set(key,{lesson:Number(q[2]),year:Number(q[0]),questions:[],options:[]});return groups.get(key)}
+ qEntries.forEach(x=>groupFor(x.q).questions.push(x));
+ oEntries.forEach(x=>groupFor(x.q).options.push(x));
+ const sorted=[...groups.values()].sort((a,b)=>a.lesson-b.lesson||b.year-a.year);
+ const groupHtml=sorted.map(g=>{
+  const qHtml=g.questions.sort((a,b)=>a.q[1]-b.q[1]).map(({id,q})=>{
+   const text=[q[3],q[4],...(q[5]||[])].join(" ");
+   return '<article class="starred-entry" data-lesson="'+g.lesson+'" data-year="'+g.year+'" data-search="'+studyEscape([q[0],q[1],L[q[2]],q[3],q[4],...(q[5]||[])].join(" "))+'"><div class="meta"><b>سؤال '+studyEscape(q[1])+'</b><span>'+studyEscape(q[3])+'</span></div><p><b>'+studyEscape(q[4])+'</b></p><div>'+q[5].map((v,i)=>'<div class="study-review-option '+(i+1===Number(q[6])?'correct':'')+'">'+(i+1)+') '+studyEscape(v)+(i+1===Number(q[6])?' · پاسخ صحیح':'')+'</div>').join("")+'</div><div class="starred-entry-actions"><button class="btn" onclick="removeStarredQuestion(\''+id+'\')">حذف ستارهٔ تست</button></div></article>';
+  }).join("");
+  const oHtml=g.options.sort((a,b)=>a.q[1]-b.q[1]||a.n-b.n).map(({id,q,n,option})=>{
+   return '<article class="starred-entry" data-lesson="'+g.lesson+'" data-year="'+g.year+'" data-search="'+studyEscape([q[0],q[1],L[q[2]],q[3],q[4],option].join(" "))+'"><div class="meta"><b>سؤال '+studyEscape(q[1])+'</b><span>'+studyEscape(q[3])+'</span></div><p>'+studyEscape(q[4])+'</p><div class="starred-option-text"><b>گزینهٔ '+n+':</b> '+studyEscape(option)+'</div><div class="starred-entry-actions"><button class="btn" onclick="removeStarredOption(\''+id+'\','+n+')">حذف ستارهٔ گزینه</button></div></article>';
+  }).join("");
+  return '<section class="starred-group" data-lesson="'+g.lesson+'" data-year="'+g.year+'"><h3>'+studyEscape(L[g.lesson]||"درس نامشخص")+' · آزمون '+studyEscape(g.year)+'</h3>'+(qHtml?'<div class="starred-category"><h4>⭐ تست‌های ستاره‌دار ('+g.questions.length+')</h4>'+qHtml+'</div>':'')+(oHtml?'<div class="starred-category"><h4>☆ گزینه‌های ستاره‌دار ('+g.options.length+')</h4>'+oHtml+'</div>':'')+'</section>';
+ }).join("");
+ const lessonOptions=L.map((name,i)=>'<option value="'+i+'">'+studyEscape(name)+'</option>').join("");
+ const years=[...new Set([...qEntries.map(x=>Number(x.q[0])),...oEntries.map(x=>Number(x.q[0]))])].sort((a,b)=>b-a);
+ const yearOptions=years.map(y=>'<option value="'+y+'">'+studyEscape(y)+'</option>').join("");
+ app.innerHTML='<div class="starred-page"><div class="starred-head"><div><h2>⭐ ستاره‌دار</h2><p>مرور مستقل تست‌ها و گزینه‌های انتخاب‌شده</p></div><div class="study-review-actions"><button class="btn" onclick="go(\'bank\')">بانک سؤال</button><button class="btn" onclick="clearAllStarred()">پاک‌کردن ستاره‌دار</button></div></div><div class="study-stat-grid"><div class="study-stat"><strong>'+qEntries.length.toLocaleString("fa-IR")+'</strong><span>تست ستاره‌دار</span></div><div class="study-stat"><strong>'+oEntries.length.toLocaleString("fa-IR")+'</strong><span>گزینه ستاره‌دار</span></div></div><div class="starred-filters"><input id="starred-search" type="search" placeholder="جست‌وجو در تست‌ها و گزینه‌های ستاره‌دار…" oninput="filterStarredView()"><select id="starred-lesson" onchange="filterStarredView()"><option value="">همه درس‌ها</option>'+lessonOptions+'</select><select id="starred-year" onchange="filterStarredView()"><option value="">همه سال‌ها</option>'+yearOptions+'</select></div><p class="study-muted"><span id="starred-visible-count">'+total.toLocaleString("fa-IR")+'</span> مورد · اطلاعات این بخش جدا از عملکرد و دفترچه اشتباهات ذخیره می‌شود.</p>'+groupHtml+'</div>';
+ filterStarredView();
+}
+const starredOriginalRender=render;
+render=function(){
+ if(tab==="starred"){clearInterval(tid);renderStarred();return}
+ starredOriginalRender();
+};
 </script>
 </body></html>
