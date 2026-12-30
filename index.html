@@ -1678,21 +1678,23 @@ render=function(){
 </script>
 <script id="starred-longpress-handler">
 (()=> {
- let timer=null, active=null, revealTimer=null, pointerId=null;
- const HOLD_MS=550, SHOW_MS=3200;
- function hide(){if(active)active.classList.remove("star-reaction-visible");active=null;if(revealTimer){clearTimeout(revealTimer);revealTimer=null}}
+ let timer=null,active=null,pointerId=null;
+ const HOLD_MS=600;
+ function hideActive(){if(active)active.classList.remove("star-reaction-visible");active=null}
  document.addEventListener("pointerdown",e=>{
   if(e.target.closest(".star-toggle"))return;
   const target=e.target.closest(".analysis-option-star-wrap,.star-option-row,.question-card");
+  if(active&&target===active)return;
+  hideActive();
+  if(timer){clearTimeout(timer);timer=null}
   if(!target)return;
-  if(timer)clearTimeout(timer);hide();active=target;pointerId=e.pointerId;
-  timer=setTimeout(()=>{timer=null;if(active){active.classList.add("star-reaction-visible");revealTimer=setTimeout(hide,SHOW_MS)}},HOLD_MS);
+  active=target;pointerId=e.pointerId;
+  timer=setTimeout(()=>{timer=null;if(active===target)target.classList.add("star-reaction-visible")},HOLD_MS);
  },{passive:true});
- function release(e){if(pointerId!==null&&e.pointerId!==pointerId)return;if(timer){clearTimeout(timer);timer=null;active=null}pointerId=null}
+ function release(e){if(pointerId!==null&&e.pointerId!==pointerId)return;if(timer){clearTimeout(timer);timer=null}pointerId=null}
  document.addEventListener("pointerup",release,{passive:true});
  document.addEventListener("pointercancel",release,{passive:true});
- document.addEventListener("scroll",()=>{if(timer){clearTimeout(timer);timer=null;active=null}},{passive:true,capture:true});
- document.addEventListener("click",e=>{const star=e.target.closest(".star-toggle");if(star){if(revealTimer)clearTimeout(revealTimer);const wrap=star.closest(".star-reaction-visible");if(wrap)wrap.classList.remove("star-reaction-visible");active=null;revealTimer=null}},true);
+ document.addEventListener("click",e=>{if(e.target.closest(".star-toggle"))e.stopPropagation()},{capture:true});
 })();
 </script>
 </body></html>
