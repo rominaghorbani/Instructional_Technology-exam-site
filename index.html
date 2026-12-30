@@ -1116,11 +1116,11 @@ render();
         if(!reason||reason==="—"||/^طبق کلید رسمی\.?$/.test(reason)) reason="این گزینه پاسخ سؤال است؛ چون با خواسته‌ی دقیق صورت سؤال مطابقت دارد.";
       }else if(!placeholder){reason=saved;}
       else{reason=optionSpecificReason(q,choice,index,correctText);}
-      return '<div class="answer-option '+(isCorrect?"correct":"wrong")+'">'+
+      return '<div class="answer-option analysis-row '+(isCorrect?"correct analysis-correct":"wrong")+'"><div class="analysis-copy">'+
         '<div class="answer-option-head">'+(isCorrect?"✓ گزینه‌ی "+(index+1)+" — پاسخ صحیح":"گزینه‌ی "+(index+1)+" — نادرست")+'</div>'+
         '<div class="answer-option-reason">'+escAnswer(choice)+'</div>'+
         '<div class="answer-option-reason" style="margin-top:5px">'+escAnswer(reason)+'</div>'+
-      '</div>';
+      '</div>'+starSectionButton(q[0]+'#'+q[1]+'|analysis|'+(index+1),'ذخیره تحلیل گزینه '+(index+1))+'</div>';
     }).join("");
     return '<div class="answer-analysis">'+
       '<div class="answer-analysis-title">تحلیل گزینه‌به‌گزینه</div>'+rows+
