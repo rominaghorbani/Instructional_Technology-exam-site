@@ -456,10 +456,10 @@ function optionAnalysisHTML(q){
   const escText=v=>String(v??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
   return '<div class="option-analysis" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line,#ddd)"><div style="font-weight:700;margin-bottom:8px">بررسی همه گزینه‌ها</div>'+
     q[5].map((choice,index)=>{
-      const correct=index+1===a,marked=isStarOption(sid,index+1);
+      const correct=index+1===a,marked=isStarAnalysisOption(sid,index+1);
       const reason=correct?(q[7]||"پاسخ صحیح است."):reasons[index];
       const hasReason=!!reason&&String(reason).trim()!==""&&String(reason).trim()!=="—";
-      return '<div class="analysis-option-star-wrap" style="margin:7px 0;padding:8px 10px;border-radius:9px;background:'+(correct?'rgba(22,163,74,.08)':'rgba(127,127,127,.06)')+'"><button type="button" class="star-toggle star-analysis-toggle '+(marked?'active':'')+'" data-star-option="'+sid+':'+(index+1)+'" aria-label="ستاره‌دار کردن گزینه '+(index+1)+' در تحلیل" title="ستاره‌دار کردن این گزینه" onclick="toggleStarOption(\''+sid+'\','+(index+1)+')">'+(marked?'★':'☆')+'</button><div style="font-weight:700">'+(correct?'✓':'•')+' گزینه '+(index+1)+(correct?' — صحیح':' — نادرست')+'</div><div style="margin-top:4px">'+escText(choice)+'</div><div style="margin-top:4px">'+(hasReason?escText(reason):'برای این گزینه هنوز توضیح اختصاصی در بانک سؤال ثبت نشده است.')+'</div></div>';
+      return '<div class="analysis-option-star-wrap" style="margin:7px 0;padding:8px 10px 8px 48px;border-radius:9px;background:'+(correct?'rgba(22,163,74,.08)':'rgba(127,127,127,.06)')+'"><button type="button" class="star-toggle star-analysis-toggle '+(marked?'active':'')+'" data-star-analysis="'+sid+':'+(index+1)+'" aria-label="ستاره‌دار کردن تحلیل گزینه '+(index+1)+'" title="ستاره‌دار کردن تحلیل این گزینه" onclick="toggleStarAnalysisOption(\''+sid+'\','+(index+1)+')">'+(marked?'★':'☆')+'</button><div style="font-weight:700">'+(correct?'✓':'•')+' گزینه '+(index+1)+(correct?' — صحیح':' — نادرست')+'</div><div style="margin-top:4px">'+escText(choice)+'</div><div style="margin-top:4px">'+(hasReason?escText(reason):'برای این گزینه هنوز توضیح اختصاصی در بانک سؤال ثبت نشده است.')+'</div></div>';
     }).join('')+'</div>';
 }
 function ans(i,k){const c=$("#c"+i);const q=c&&c.dataset.qid!==undefined?D[Number(c.dataset.qid)]:cur[i];if(!q||!c)return;const a=q[6];if(c.dataset.d)return;c.dataset.d=1;clearInterval(tids[i]);const bs=c.querySelectorAll(".o");bs[a-1].classList.add("ok");let msg;if(k==a){st.r++;msg=""}else if(k==0){st.w++;msg=`⏰ زمان تمام شد.<br>`}else{st.w++;bs[k-1].classList.add("no");msg=`❌ گزینه‌ی ${k} غلط${q[9]&&q[9][k-1]&&q[9][k-1]!="—"?": "+q[9][k-1]:""}<br>`}sv();recordStudyAttempt(q,k==a,k);playFeedbackSound(k===a);c.classList.add(k===a?"answer-correct-pulse":"answer-wrong-pulse");renderSessionScore();const e=$("#e"+i);e.hidden=false;const tpx=$("#tp"+i);if(tpx)tpx.hidden=false;e.innerHTML=`${k===0?msg:""}${optionAnalysisHTML(q)}`+(tm&&!q[11]?`<br><button class="btn p" onclick="ti++;renderT()">سؤال بعدی ←</button>`:"");const s=$("#sc");if(s)s.innerHTML=SC()}
@@ -1598,6 +1598,7 @@ function isStarAnalysisOption(id,n){return !!(starredData.analysisOptions[id]&&O
 function syncStarControls(id){
  document.querySelectorAll("[data-star-question]").forEach(el=>{if(el.dataset.starQuestion===id){const on=isStarQuestion(id);el.classList.toggle("active",on);el.textContent=on?"★":"☆";el.setAttribute("aria-label",on?"حذف ستارهٔ تست":"افزودن تست به ستاره‌دار");el.title=on?"حذف از ستاره‌دار":"ستاره‌دار کردن تست"}});
  document.querySelectorAll("[data-star-option]").forEach(el=>{const key=el.dataset.starOption||"",prefix=id+":";if(key.startsWith(prefix)){const n=key.slice(prefix.length),on=isStarOption(id,n);el.classList.toggle("active",on);el.textContent=on?"★":"☆"}});
+ document.querySelectorAll("[data-star-analysis]").forEach(el=>{const key=el.dataset.starAnalysis||"",prefix=id+":";if(key.startsWith(prefix)){const n=key.slice(prefix.length),on=isStarAnalysisOption(id,n);el.classList.toggle("active",on);el.textContent=on?"★":"☆"}});
 }
 function toggleStarQuestion(id){
  if(isStarQuestion(id))delete starredData.questions[id];else starredData.questions[id]=Date.now();
@@ -1610,11 +1611,19 @@ function toggleStarOption(id,n){
  else starredData.options[id][key]=Date.now();
  saveStarredData();syncStarControls(id);if(tab==="starred")renderStarred();
 }
+function toggleStarAnalysisOption(id,n){
+ if(!starredData.analysisOptions[id])starredData.analysisOptions[id]={};
+ const key=String(n);
+ if(isStarAnalysisOption(id,key)){delete starredData.analysisOptions[id][key];if(!Object.keys(starredData.analysisOptions[id]).length)delete starredData.analysisOptions[id]}
+ else starredData.analysisOptions[id][key]=Date.now();
+ saveStarredData();syncStarControls(id);if(tab==="starred")renderStarred();
+}
+function removeStarredAnalysisOption(id,n){if(starredData.analysisOptions[id]){delete starredData.analysisOptions[id][String(n)];if(!Object.keys(starredData.analysisOptions[id]).length)delete starredData.analysisOptions[id]}saveStarredData();renderStarred()}
 function removeStarredQuestion(id){delete starredData.questions[id];saveStarredData();renderStarred()}
 function removeStarredOption(id,n){if(starredData.options[id]){delete starredData.options[id][String(n)];if(!Object.keys(starredData.options[id]).length)delete starredData.options[id]}saveStarredData();renderStarred()}
 function clearAllStarred(){
  if(!confirm("همه تست‌ها و گزینه‌های ستاره‌دار پاک شوند؟ این کار روی عملکرد و دفترچه اشتباهات اثری ندارد."))return;
- starredData={questions:{},options:{}};saveStarredData();renderStarred();
+ starredData={questions:{},options:{},analysisOptions:{}};saveStarredData();renderStarred();
 }
 function filterStarredView(){
  const query=studyEscape((document.getElementById("starred-search")||{}).value||"").toLocaleLowerCase("fa-IR");
