@@ -241,6 +241,8 @@ header{background:linear-gradient(120deg,var(--pr),var(--accent2))!important}
 .starred-entry-actions{display:flex;justify-content:flex-end;gap:7px;margin-top:8px}
 .starred-empty{text-align:center;padding:30px 14px;color:var(--mu)}
 @media(max-width:600px){.starred-filters{grid-template-columns:1fr 1fr}.starred-filters input{grid-column:1/-1}.starred-head h2{font-size:18px}}
+/* Keep every bookmark a compact, round icon; the hover/focus reveal remains lightweight. */
+.question-card .star-question-toggle,.star-option-row .star-option-toggle,.analysis-option-star-wrap .star-analysis-toggle{width:34px;height:34px;min-width:34px;min-height:34px;padding:0;border-radius:50%;font-size:22px;line-height:1;display:grid;place-items:center;}
 </style>
 </head><body>
 <header style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;position:sticky;top:0;z-index:20"><button onclick="dr(1)" aria-label="منو" style="background:rgba(255,255,255,.2);border:0;color:#fff;font-size:26px;border-radius:10px;padding:2px 12px;cursor:pointer">☰</button><div class="brand-copy"><h1>تمرین‌گاه ارشد علوم تربیتی</h1><p>بانک سؤال، تحلیل پاسخ و مرور هدفمند</p></div><input id="gs" type="search" placeholder="جست‌وجو در همه سؤال‌ها و مباحث…" oninput="gsd()" style="flex:1 1 100%;border:0;border-radius:12px;padding:8px 14px;background:rgba(255,255,255,.95);color:#1d1b33;font:inherit"></header>
@@ -1563,7 +1565,7 @@ function saveStarredData(){try{localStorage.setItem(STARRED_STORAGE_KEY,JSON.str
 function isStarQuestion(id){return Object.prototype.hasOwnProperty.call(starredData.questions,id)}
 function isStarOption(id,n){return !!(starredData.options[id]&&Object.prototype.hasOwnProperty.call(starredData.options[id],String(n)))}
 function syncStarControls(id){
- document.querySelectorAll("[data-star-question]").forEach(el=>{if(el.dataset.starQuestion===id){const on=isStarQuestion(id);el.classList.toggle("active",on);el.textContent=on?"★ در ستاره‌دار":"☆ افزودن تست به ستاره‌دار"}});
+ document.querySelectorAll("[data-star-question]").forEach(el=>{if(el.dataset.starQuestion===id){const on=isStarQuestion(id);el.classList.toggle("active",on);el.textContent=on?"★":"☆";el.setAttribute("aria-label",on?"حذف ستارهٔ تست":"افزودن تست به ستاره‌دار");el.title=on?"حذف از ستاره‌دار":"ستاره‌دار کردن تست"}});
  document.querySelectorAll("[data-star-option]").forEach(el=>{const key=el.dataset.starOption||"",prefix=id+":";if(key.startsWith(prefix)){const n=key.slice(prefix.length),on=isStarOption(id,n);el.classList.toggle("active",on);el.textContent=on?"★":"☆"}});
 }
 function toggleStarQuestion(id){
