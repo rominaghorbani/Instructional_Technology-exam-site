@@ -423,7 +423,7 @@ const YS=[1405,1404,1403,1402,1401,1400,1399,1398,1397,1396,1395];
 function dr(o){$("#dw").style.transform=o?"none":"translateX(105%)";$("#ov").style.display=o?"block":"none"}
 function nav(){
  const close=`<div class="drawer-top"><div><b>فهرست</b><small>دسترسی سریع به بخش‌های سایت</small></div><button class="drawer-close" onclick="dr(0)" aria-label="بستن منو">✕</button></div>`;
- const primary=T.map(t=>`<button class="o drawer-primary" onclick="go('${t[0]}')">${t[1]}</button>`).join("");
+ const primary=T.map(t=>`<button class="o drawer-primary" onclick="go('${t[0]}')">${t[1]}</button>`).join("")+"<button class=\"o drawer-primary\" onclick=\"goStarred()\">⭐ بخش‌های ستاره‌دار</button>";
  const years=YS.map(y=>`<button class="o drawer-subitem" onclick="goF('${y}','')"><span>آزمون ${y}</span><small>${D.filter(q=>q[0]==y).length} سؤال</small></button>`).join("");
  const subjects=L.map((x,i)=>!KEEP.includes(i)?"":`<button class="o drawer-subitem" onclick="goF('',${i})"><span>${x}</span><small>${D.filter(q=>q[2]==i).length} سؤال</small></button>`).join("");
  $("#dw").innerHTML=close+`<div class="drawer-primary-list">${primary}</div>
@@ -715,15 +715,15 @@ function starSectionButton(key,label){const on=Object.prototype.hasOwnProperty.c
 function toggleSectionStar(button){const key=button&&button.getAttribute("data-star-key");if(!key)return;if(Object.prototype.hasOwnProperty.call(sectionStars,key)){delete sectionStars[key]}else{const parts=key.split("|"),id=parts[0],meta=id.indexOf("#")>=0?id.split("#"):[];sectionStars[key]={key:key,year:meta[0]?Number(meta[0]):null,number:meta[1]?Number(meta[1]):null,type:parts[1]||"",index:parts[2]?Number(parts[2]):null,at:Date.now()}}saveSectionStars();const on=Object.prototype.hasOwnProperty.call(sectionStars,key);button.textContent=on?"★":"☆";button.setAttribute("aria-pressed",on?"true":"false");}
 function sectionStarText(item,q){if(item.type==="question")return q[4];if(item.type==="option")return q[5][item.index-1]||"";if(item.type==="analysis"){const i=item.index-1;return i+1===q[6]?(q[7]||"پاسخ صحیح است."):(q[9]&&q[9][i]&&q[9][i]!=="—"?q[9][i]:"برای این گزینه توضیح اختصاصی ثبت نشده است.")}if(item.type==="passage"){const ps=q[11];return ps&&PS[ps]?PS[ps]:"متن مشترک"}return ""}
 function sectionStarLabel(item){const names={question:"متن سؤال",option:"گزینه",analysis:"تحلیل گزینه",passage:"متن مشترک"};return names[item.type]||"بخش"}
+function goStarred(){go("starred")}
+function sectionEscape(value){return String(value==null?"":value).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll(String.fromCharCode(34),"&quot;").replaceAll(String.fromCharCode(39),"&#39;")}
 function renderStarred(){const app=document.getElementById("app");const entries=Object.values(sectionStars).filter(x=>x&&x.key).sort((a,b)=>(b.at||0)-(a.at||0));if(!entries.length){app.innerHTML='<div class="study-page"><div class="study-page-head"><div><h2>بخش‌های ستاره‌دار</h2><p>هر سؤال، گزینه، تحلیل یا متن مشترک جداگانه ذخیره می‌شود.</p></div></div><div class="starred-empty">هنوز بخشی را ستاره‌دار نکرده‌ای.<br>کنار همان بخش روی ☆ بزن تا فقط همان قسمت ذخیره شود.</div></div>';return}
-const rows=entries.map(item=>{const key=item.key;if(item.type==="passage"){const ps=Number(key.split("|")[1]);const q=D.find(x=>Number(x[11])===ps);if(!q)return "";const content=PS[ps]||"متن مشترک";return '<article class="starred-item"><div class="starred-item-copy"><small>متن مشترک · '+q[0]+' · سؤال '+q[1]+'</small>'+studyEscape(content)+'</div>'+starSectionButton(key,"حذف از ستاره‌دارها")+'</article>'}
-const q=D.find(x=>Number(x[0])===item.year&&Number(x[1])===item.number);if(!q)return "";return '<article class="starred-item"><div class="starred-item-copy"><small>'+sectionStarLabel(item)+' · '+q[0]+' · سؤال '+q[1]+' · '+studyEscape(L[q[2]])+'</small>'+studyEscape(sectionStarText(item,q))+'<div class="starred-item-actions"><button class="btn" onclick="openStarredQuestion('+q[0]+','+q[1]+')">رفتن به سؤال</button></div></div>'+starSectionButton(key,"حذف از ستاره‌دارها")+'</article>'}).join("");
+const rows=entries.map(item=>{const key=item.key;if(item.type==="passage"){const ps=Number(key.split("|")[1]);const q=D.find(x=>Number(x[11])===ps);if(!q)return "";const content=PS[ps]||"متن مشترک";return '<article class="starred-item"><div class="starred-item-copy"><small>متن مشترک · '+q[0]+' · سؤال '+q[1]+'</small>'+sectionEscape(content)+'</div>'+starSectionButton(key,"حذف از ستاره‌دارها")+'</article>'}
+const q=D.find(x=>Number(x[0])===item.year&&Number(x[1])===item.number);if(!q)return "";return '<article class="starred-item"><div class="starred-item-copy"><small>'+sectionStarLabel(item)+' · '+q[0]+' · سؤال '+q[1]+' · '+sectionEscape(L[q[2]])+'</small>'+sectionEscape(sectionStarText(item,q))+'<div class="starred-item-actions"><button class="btn" onclick="openStarredQuestion('+q[0]+','+q[1]+')">رفتن به سؤال</button></div></div>'+starSectionButton(key,"حذف از ستاره‌دارها")+'</article>'}).join("");
 app.innerHTML='<div class="study-page"><div class="study-page-head"><div><h2>بخش‌های ستاره‌دار</h2><p>'+entries.length.toLocaleString("fa-IR")+' بخش ذخیره‌شده؛ هر بخش مستقل از بقیه است.</p></div><button class="btn" onclick="go(\'home\')">بازگشت به تمرین</button></div><div class="starred-list">'+rows+'</div></div>'}
 function openStarredQuestion(year,number){const q=D.find(x=>Number(x[0])===Number(year)&&Number(x[1])===Number(number));if(!q)return;tab="home";render();show([q]);window.scrollTo(0,0)}
 const originalRenderForStars=window.render;
 window.render=function(){if(tab==="starred"){clearInterval(tid);renderStarred()}else{originalRenderForStars()}};
-const starNav=document.createElement("button");starNav.type="button";starNav.className="o drawer-primary";starNav.textContent="⭐ بخش‌های ستاره‌دار";starNav.addEventListener("click",()=>go("starred"));const primaryNav=document.querySelector("#dw .drawer-primary-list");if(primaryNav)primaryNav.appendChild(starNav);
-
 render();
 </script>
 
@@ -776,7 +776,7 @@ function renderSessionScore(){
   const el = document.getElementById("sc");
   if(el) el.innerHTML = SC();
 }
-function studyEscape(value){
+function sectionEscape(value){
   return String(value == null ? "" : value).replace(/[&<>"']/g, ch => ({
     "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
   }[ch]));
@@ -800,7 +800,7 @@ function renderStudyStats(){
     if(!rows.length) return "";
     const good = rows.filter(x => x.correct).length;
     const pct = Math.round(good * 100 / rows.length);
-    return '<div class="study-subject"><span>'+studyEscape(name)+'</span><div class="study-track"><span style="width:'+pct+'%"></span></div><b>'+pct+'٪</b></div>';
+    return '<div class="study-subject"><span>'+sectionEscape(name)+'</span><div class="study-track"><span style="width:'+pct+'%"></span></div><b>'+pct+'٪</b></div>';
   }).join("");
 
   const app = document.getElementById("app");
@@ -840,16 +840,16 @@ function renderStudyReview(){
         const number = index+1;
         const cls = number===Number(q[6]) ? "correct" : (number===chosen ? "chosen" : "");
         const tag = number===Number(q[6]) ? " · پاسخ صحیح" : (number===chosen ? " · انتخاب قبلی" : "");
-        return '<div class="study-review-option '+cls+'">'+number+') '+studyEscape(option)+tag+'</div>';
+        return '<div class="study-review-option '+cls+'">'+number+') '+sectionEscape(option)+tag+'</div>';
       }).join("");
-      const reason = chosen>0 && q[9] && q[9][chosen-1] && q[9][chosen-1]!=="—" ? '<p class="study-muted">دلیل نادرستی گزینه انتخاب‌شده: '+studyEscape(q[9][chosen-1])+'</p>' : "";
+      const reason = chosen>0 && q[9] && q[9][chosen-1] && q[9][chosen-1]!=="—" ? '<p class="study-muted">دلیل نادرستی گزینه انتخاب‌شده: '+sectionEscape(q[9][chosen-1])+'</p>' : "";
       const when = Number(meta.lastAt) ? new Date(Number(meta.lastAt)).toLocaleDateString("fa-IR") : "";
       return '<article class="study-review-item">'+
-        '<div class="meta"><b>'+studyEscape(q[0])+'</b><b>سؤال '+studyEscape(q[1])+'</b><b>'+studyEscape(L[q[2]])+'</b><span>'+studyEscape(q[3])+'</span></div>'+
-        '<div class="study-review-question">'+studyEscape(q[4])+'</div>'+
+        '<div class="meta"><b>'+sectionEscape(q[0])+'</b><b>سؤال '+sectionEscape(q[1])+'</b><b>'+sectionEscape(L[q[2]])+'</b><span>'+sectionEscape(q[3])+'</span></div>'+
+        '<div class="study-review-question">'+sectionEscape(q[4])+'</div>'+
         options+
-        '<div class="ex"><b>پاسخ درست: '+studyEscape(q[6])+'</b><p>'+studyEscape(q[7])+'</p>'+(q[8] && q[8]!=="—" ? '<p class="tip">'+studyEscape(q[8])+'</p>' : '')+reason+'</div>'+
-        '<div class="study-review-actions"><span class="study-muted">تعداد دفعات پاسخ اشتباه: '+(Number(meta.wrongCount)||1).toLocaleString("fa-IR")+' · آخرین بار: '+studyEscape(when)+'</span><button class="btn" onclick="removeStudyMistake(\''+id+'\')">حذف از دفترچه پس از مرور</button></div>'+
+        '<div class="ex"><b>پاسخ درست: '+sectionEscape(q[6])+'</b><p>'+sectionEscape(q[7])+'</p>'+(q[8] && q[8]!=="—" ? '<p class="tip">'+sectionEscape(q[8])+'</p>' : '')+reason+'</div>'+
+        '<div class="study-review-actions"><span class="study-muted">تعداد دفعات پاسخ اشتباه: '+(Number(meta.wrongCount)||1).toLocaleString("fa-IR")+' · آخرین بار: '+sectionEscape(when)+'</span><button class="btn" onclick="removeStudyMistake(\''+id+'\')">حذف از دفترچه پس از مرور</button></div>'+
       '</article>';
     }).join("");
   }
