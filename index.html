@@ -251,7 +251,27 @@ header{background:linear-gradient(120deg,var(--pr),var(--accent2))!important}
 .question-card.star-reaction-visible .star-question-toggle{top:12px;right:auto;left:12px;transform:none}
 .starred-page{max-width:760px;margin:6px auto 22px}.starred-head{margin:5px 0 10px}.starred-head h2{font-size:17px}.starred-group{margin:8px 0;border-radius:12px}.starred-group>h3{font-size:12px;padding:8px 11px}.starred-category{padding:7px 9px}.starred-category h4{font-size:11px}.starred-entry{border-radius:9px;padding:8px;margin:6px 0}.starred-entry p,.starred-entry .starred-option-text{font-size:12px;margin:4px 0}.starred-entry-actions{margin-top:5px}.starred-entry-actions .btn{font-size:10px;padding:3px 8px;min-height:28px}
 @media(max-width:600px){.starred-page{margin:3px auto 16px}.starred-head .btn{font-size:10px;padding:4px 7px}}
-</style></head><body>
+<style id="starred-longpress-fix">
+#app .question-card{box-sizing:border-box;min-width:0;max-width:100%;overflow:hidden}
+#app .question-card>.meta{box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:flex-start;gap:5px 8px;width:100%;min-width:0;max-width:100%;padding:0!important;margin:0 0 9px!important;white-space:normal;overflow-wrap:anywhere}
+#app .question-card>.meta>*{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+#app .star-option-row{box-sizing:border-box;min-width:0;max-width:100%}
+#app .star-option-row>.o{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+#app .analysis-option-star-wrap{box-sizing:border-box;min-width:0;max-width:100%;overflow-wrap:anywhere}
+.star-question-toggle,.star-option-toggle,.star-analysis-toggle{display:none!important;opacity:0!important;pointer-events:none!important}
+.star-reaction-visible>.star-question-toggle,.star-reaction-visible>.star-option-toggle,.star-reaction-visible>.star-analysis-toggle{display:grid!important;position:absolute;z-index:50;top:7px;right:7px;transform:none;width:38px;height:38px;min-width:38px;min-height:38px;padding:0;border-radius:50%;background:var(--card,#fff);border:1px solid var(--bd,#ddd);box-shadow:0 4px 16px rgba(0,0,0,.2);font-size:23px;line-height:1;place-items:center;opacity:1!important;pointer-events:auto!important}
+.star-reaction-visible.star-option-row>.star-option-toggle,.star-reaction-visible.analysis-option-star-wrap>.star-analysis-toggle{top:50%;right:7px;transform:translateY(-50%)}
+#app .starred-page{max-width:760px;margin:6px auto 22px}
+#app .starred-group{margin:8px 0;border-radius:12px}
+#app .starred-group>h3{font-size:12px;padding:8px 11px}
+#app .starred-category{padding:7px 9px}
+#app .starred-category h4{font-size:11px;margin:3px 0 7px}
+#app .starred-entry{border-radius:9px;padding:8px;margin:6px 0}
+#app .starred-entry p,#app .starred-entry .starred-option-text{font-size:12px;margin:4px 0}
+#app .starred-entry-actions{margin-top:5px}
+#app .starred-entry-actions .btn{font-size:10px;padding:3px 8px;min-height:28px}
+@media(max-width:600px){#app .starred-page{margin:3px auto 16px}#app .question-card>.meta{gap:4px 6px}}
+</style></style></head><body>
 <header style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;position:sticky;top:0;z-index:20"><button onclick="dr(1)" aria-label="منو" style="background:rgba(255,255,255,.2);border:0;color:#fff;font-size:26px;border-radius:10px;padding:2px 12px;cursor:pointer">☰</button><div class="brand-copy"><h1>تمرین‌گاه ارشد علوم تربیتی</h1><p>بانک سؤال، تحلیل پاسخ و مرور هدفمند</p></div><input id="gs" type="search" placeholder="جست‌وجو در همه سؤال‌ها و مباحث…" oninput="gsd()" style="flex:1 1 100%;border:0;border-radius:12px;padding:8px 14px;background:rgba(255,255,255,.95);color:#1d1b33;font:inherit"></header>
 <div id="ov" onclick="dr(0)" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:30"></div>
 <aside id="dw" style="position:fixed;top:0;bottom:0;right:0;width:82%;max-width:320px;background:var(--card);z-index:40;overflow-y:auto;padding:16px;transform:translateX(105%);transition:.25s;padding-top:calc(16px + env(safe-area-inset-top,0px))"></aside><main id="app"></main>
@@ -1616,7 +1636,7 @@ function renderStarred(){
  Object.entries(starredData.options).forEach(([id,opts])=>{const q=studyQuestionFromId(id);if(!q)return;Object.keys(opts||{}).forEach(n=>{const index=Number(n)-1;if(index>=0&&index<q[5].length)oEntries.push({id,q,n:Number(n),option:q[5][index]})})});
  const total=qEntries.length+oEntries.length;
  if(!total){
-  app.innerHTML='<div class="starred-page"><div class="starred-head"><div><h2>⭐ ستاره‌دار</h2><p>تست‌ها و گزینه‌هایی که برای مرور جداگانه نشان کرده‌ای</p></div><button class="btn" onclick="go(\'bank\')">بانک سؤال</button></div><div class="starred-empty"><div style="font-size:32px">☆</div><b>هنوز موردی ستاره‌دار نکرده‌ای.</b><p>در بانک سؤال، کنار هر تست یا هر گزینه، دکمهٔ ستاره را بزن.</p><button class="btn p" onclick="go(\'bank\')">رفتن به بانک سؤال</button></div></div>';return;
+  app.innerHTML='<div class="starred-page"><div class="starred-head"><div><h2>⭐ ستاره‌دار</h2><p>تست‌ها و گزینه‌هایی که برای مرور جداگانه نشان کرده‌ای</p></div><button class="btn" onclick="go(\'bank\')">بانک سؤال</button></div><div class="starred-empty"><div style="font-size:32px">☆</div><b>هنوز موردی ستاره‌دار نکرده‌ای.</b><p>برای ستاره‌دار کردن، کادر تست یا گزینه را کمی نگه دار و سپس ستاره را لمس کن.</p><button class="btn p" onclick="go(\'bank\')">رفتن به بانک سؤال</button></div></div>';return;
  }
  const groups=new Map();
  function groupFor(q){const key=String(q[2])+"|"+String(q[0]);if(!groups.has(key))groups.set(key,{lesson:Number(q[2]),year:Number(q[0]),questions:[],options:[]});return groups.get(key)}
@@ -1636,7 +1656,7 @@ function renderStarred(){
  const lessonOptions=L.map((name,i)=>'<option value="'+i+'">'+studyEscape(name)+'</option>').join("");
  const years=[...new Set([...qEntries.map(x=>Number(x.q[0])),...oEntries.map(x=>Number(x.q[0]))])].sort((a,b)=>b-a);
  const yearOptions=years.map(y=>'<option value="'+y+'">'+studyEscape(y)+'</option>').join("");
- app.innerHTML='<div class="starred-page"><div class="starred-head"><div><h2>⭐ ستاره‌دار</h2><p>مرور مستقل تست‌ها و گزینه‌های انتخاب‌شده</p></div><div class="study-review-actions"><button class="btn" onclick="go(\'bank\')">بانک سؤال</button><button class="btn" onclick="clearAllStarred()">پاک‌کردن ستاره‌دار</button></div></div><div class="study-stat-grid"><div class="study-stat"><strong>'+qEntries.length.toLocaleString("fa-IR")+'</strong><span>تست ستاره‌دار</span></div><div class="study-stat"><strong>'+oEntries.length.toLocaleString("fa-IR")+'</strong><span>گزینه ستاره‌دار</span></div></div><div class="starred-filters"><input id="starred-search" type="search" placeholder="جست‌وجو در تست‌ها و گزینه‌های ستاره‌دار…" oninput="filterStarredView()"><select id="starred-lesson" onchange="filterStarredView()"><option value="">همه درس‌ها</option>'+lessonOptions+'</select><select id="starred-year" onchange="filterStarredView()"><option value="">همه سال‌ها</option>'+yearOptions+'</select></div><p class="study-muted"><span id="starred-visible-count">'+total.toLocaleString("fa-IR")+'</span> مورد · اطلاعات این بخش جدا از عملکرد و دفترچه اشتباهات ذخیره می‌شود.</p>'+groupHtml+'</div>';
+ app.innerHTML='<div class="starred-page"><div class="starred-head"><div><h2>⭐ ستاره‌دار</h2><p>مرور مستقل تست‌ها و گزینه‌های انتخاب‌شده</p></div><div class="study-review-actions"><button class="btn" onclick="go(\'bank\')">بانک سؤال</button><button class="btn" onclick="clearAllStarred()">پاک‌کردن ستاره‌دار</button></div></div><div class="study-stat-grid"><div class="study-stat"><strong>'+qEntries.length.toLocaleString("fa-IR")+'</strong><span>تست ستاره‌دار</span></div><div class="study-stat"><strong>'+oEntries.length.toLocaleString("fa-IR")+'</strong><span>گزینه ستاره‌دار</span></div></div><div class="starred-filters"><input id="starred-search" type="search" placeholder="جست‌وجو در تست‌ها و گزینه‌های ستاره‌دار…" oninput="filterStarredView()"><select id="starred-lesson" onchange="filterStarredView()"><option value="">همه درس‌ها</option>'+lessonOptions+'</select><select id="starred-year" onchange="filterStarredView()"><option value="">همه سال‌ها</option>'+yearOptions+'</select></div><p class="study-muted"><span id="starred-visible-count">'+total.toLocaleString("fa-IR")+'</span> مورد</p>'+groupHtml+'</div>';
  filterStarredView();
 }
 const starredOriginalRender=render;
@@ -1644,5 +1664,24 @@ render=function(){
  if(tab==="starred"){clearInterval(tid);renderStarred();return}
  starredOriginalRender();
 };
+</script>
+<script id="starred-longpress-handler">
+(()=> {
+ let timer=null, active=null, revealTimer=null, pointerId=null;
+ const HOLD_MS=550, SHOW_MS=3200;
+ function hide(){if(active)active.classList.remove("star-reaction-visible");active=null;if(revealTimer){clearTimeout(revealTimer);revealTimer=null}}
+ document.addEventListener("pointerdown",e=>{
+  if(e.target.closest(".star-toggle"))return;
+  const target=e.target.closest(".analysis-option-star-wrap,.star-option-row,.question-card");
+  if(!target)return;
+  if(timer)clearTimeout(timer);hide();active=target;pointerId=e.pointerId;
+  timer=setTimeout(()=>{timer=null;if(active){active.classList.add("star-reaction-visible");revealTimer=setTimeout(hide,SHOW_MS)}},HOLD_MS);
+ },{passive:true});
+ function release(e){if(pointerId!==null&&e.pointerId!==pointerId)return;if(timer){clearTimeout(timer);timer=null;active=null}pointerId=null}
+ document.addEventListener("pointerup",release,{passive:true});
+ document.addEventListener("pointercancel",release,{passive:true});
+ document.addEventListener("scroll",()=>{if(timer){clearTimeout(timer);timer=null;active=null}},{passive:true,capture:true});
+ document.addEventListener("click",e=>{const star=e.target.closest(".star-toggle");if(star){if(revealTimer)clearTimeout(revealTimer);const wrap=star.closest(".star-reaction-visible");if(wrap)wrap.classList.remove("star-reaction-visible");active=null;revealTimer=null}},true);
+})();
 </script>
 </body></html>
