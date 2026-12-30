@@ -1557,13 +1557,14 @@ function loadStarredData(){
  try{
   const raw=JSON.parse(localStorage.getItem(STARRED_STORAGE_KEY)||"{}");
   return {questions:raw&&raw.questions&&typeof raw.questions==="object"&&!Array.isArray(raw.questions)?raw.questions:{},
-          options:raw&&raw.options&&typeof raw.options==="object"&&!Array.isArray(raw.options)?raw.options:{}};
+          options:raw&&raw.options&&typeof raw.options==="object"&&!Array.isArray(raw.options)?raw.options:{},analysisOptions:raw&&raw.analysisOptions&&typeof raw.analysisOptions==="object"&&!Array.isArray(raw.analysisOptions)?raw.analysisOptions:{}};
  }catch(e){return {questions:{},options:{}}}
 }
 let starredData=loadStarredData();
 function saveStarredData(){try{localStorage.setItem(STARRED_STORAGE_KEY,JSON.stringify(starredData));return true}catch(e){return false}}
 function isStarQuestion(id){return Object.prototype.hasOwnProperty.call(starredData.questions,id)}
 function isStarOption(id,n){return !!(starredData.options[id]&&Object.prototype.hasOwnProperty.call(starredData.options[id],String(n)))}
+function isStarAnalysisOption(id,n){return !!(starredData.analysisOptions[id]&&Object.prototype.hasOwnProperty.call(starredData.analysisOptions[id],String(n)))}
 function syncStarControls(id){
  document.querySelectorAll("[data-star-question]").forEach(el=>{if(el.dataset.starQuestion===id){const on=isStarQuestion(id);el.classList.toggle("active",on);el.textContent=on?"★":"☆";el.setAttribute("aria-label",on?"حذف ستارهٔ تست":"افزودن تست به ستاره‌دار");el.title=on?"حذف از ستاره‌دار":"ستاره‌دار کردن تست"}});
  document.querySelectorAll("[data-star-option]").forEach(el=>{const key=el.dataset.starOption||"",prefix=id+":";if(key.startsWith(prefix)){const n=key.slice(prefix.length),on=isStarOption(id,n);el.classList.toggle("active",on);el.textContent=on?"★":"☆"}});
