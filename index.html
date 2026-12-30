@@ -1644,31 +1644,30 @@ function visibleStarredCount(){return document.querySelectorAll(".starred-entry:
 function renderStarred(){
  const app=document.getElementById("app");if(!app)return;
  const qEntries=Object.keys(starredData.questions).map(id=>({id,q:studyQuestionFromId(id)})).filter(x=>x.q);
- const oEntries=[];
+ const oEntries=[],aEntries=[];
  Object.entries(starredData.options).forEach(([id,opts])=>{const q=studyQuestionFromId(id);if(!q)return;Object.keys(opts||{}).forEach(n=>{const index=Number(n)-1;if(index>=0&&index<q[5].length)oEntries.push({id,q,n:Number(n),option:q[5][index]})})});
- const total=qEntries.length+oEntries.length;
- if(!total){
-  app.innerHTML='<div class="starred-page"><div class="starred-head"><div><h2>⭐ ستاره‌دار</h2><p>تست‌ها و گزینه‌هایی که برای مرور جداگانه نشان کرده‌ای</p></div><button class="btn" onclick="go(\'bank\')">بانک سؤال</button></div><div class="starred-empty"><div style="font-size:32px">☆</div><b>هنوز موردی ستاره‌دار نکرده‌ای.</b><p>برای ستاره‌دار کردن، کادر تست یا گزینه را کمی نگه دار و سپس ستاره را لمس کن.</p><button class="btn p" onclick="go(\'bank\')">رفتن به بانک سؤال</button></div></div>';return;
- }
+ Object.entries(starredData.analysisOptions||{}).forEach(([id,opts])=>{const q=studyQuestionFromId(id);if(!q)return;Object.keys(opts||{}).forEach(n=>{const index=Number(n)-1;if(index>=0&&index<q[5].length)aEntries.push({id,q,n:Number(n),option:q[5][index],reason:Number(q[6])===Number(n)?(q[7]||"پاسخ صحیح است."):(Array.isArray(q[9])?q[9][index]:"")})})});
+ const total=qEntries.length+oEntries.length+aEntries.length;
+ if(!total){app.innerHTML='<div class="starred-page"><div class="starred-head"><div><h2>⭐ ستاره‌دار</h2><p>مرور تست‌ها، گزینه‌ها و تحلیل‌های انتخاب‌شده</p></div><button class="btn" onclick="go(\'bank\')">بانک سؤال</button></div><div class="starred-empty"><div style="font-size:32px">☆</div><b>هنوز موردی ستاره‌دار نکرده‌ای.</b><p>برای نشان‌کردن هر مورد، کادر مربوط را کمی نگه دار.</p><button class="btn p" onclick="go(\'bank\')">رفتن به بانک سؤال</button></div></div>';return}
  const groups=new Map();
- function groupFor(q){const key=String(q[2])+"|"+String(q[0]);if(!groups.has(key))groups.set(key,{lesson:Number(q[2]),year:Number(q[0]),questions:[],options:[]});return groups.get(key)}
- qEntries.forEach(x=>groupFor(x.q).questions.push(x));
- oEntries.forEach(x=>groupFor(x.q).options.push(x));
+ function groupFor(q){const key=String(q[2])+"|"+String(q[0]);if(!groups.has(key))groups.set(key,{lesson:Number(q[2]),year:Number(q[0]),questions:[],options:[],analysisOptions:[]});return groups.get(key)}
+ qEntries.forEach(x=>groupFor(x.q).questions.push(x));oEntries.forEach(x=>groupFor(x.q).options.push(x));aEntries.forEach(x=>groupFor(x.q).analysisOptions.push(x));
  const sorted=[...groups.values()].sort((a,b)=>a.lesson-b.lesson||b.year-a.year);
  const groupHtml=sorted.map(g=>{
-  const qHtml=g.questions.sort((a,b)=>a.q[1]-b.q[1]).map(({id,q})=>{
-   const text=[q[3],q[4],...(q[5]||[])].join(" ");
-   return '<article class="starred-entry" data-lesson="'+g.lesson+'" data-year="'+g.year+'" data-search="'+studyEscape([q[0],q[1],L[q[2]],q[3],q[4],...(q[5]||[])].join(" "))+'"><div class="meta"><b>سؤال '+studyEscape(q[1])+'</b><span>'+studyEscape(q[3])+'</span></div><p><b>'+studyEscape(q[4])+'</b></p><div>'+q[5].map((v,i)=>'<div class="study-review-option '+(i+1===Number(q[6])?'correct':'')+'">'+(i+1)+') '+studyEscape(v)+(i+1===Number(q[6])?' · پاسخ صحیح':'')+'</div>').join("")+'</div><div class="starred-entry-actions"><button class="btn" onclick="removeStarredQuestion(\''+id+'\')">حذف ستارهٔ تست</button></div></article>';
-  }).join("");
-  const oHtml=g.options.sort((a,b)=>a.q[1]-b.q[1]||a.n-b.n).map(({id,q,n,option})=>{
-   return '<article class="starred-entry" data-lesson="'+g.lesson+'" data-year="'+g.year+'" data-search="'+studyEscape([q[0],q[1],L[q[2]],q[3],q[4],option].join(" "))+'"><div class="meta"><b>سؤال '+studyEscape(q[1])+'</b><span>'+studyEscape(q[3])+'</span></div><p>'+studyEscape(q[4])+'</p><div class="starred-option-text"><b>گزینهٔ '+n+':</b> '+studyEscape(option)+'</div><div class="starred-entry-actions"><button class="btn" onclick="removeStarredOption(\''+id+'\','+n+')">حذف ستارهٔ گزینه</button></div></article>';
-  }).join("");
-  return '<section class="starred-group" data-lesson="'+g.lesson+'" data-year="'+g.year+'"><h3>'+studyEscape(L[g.lesson]||"درس نامشخص")+' · آزمون '+studyEscape(g.year)+'</h3>'+(qHtml?'<div class="starred-category"><h4>⭐ تست‌های ستاره‌دار ('+g.questions.length+')</h4>'+qHtml+'</div>':'')+(oHtml?'<div class="starred-category"><h4>☆ گزینه‌های ستاره‌دار ('+g.options.length+')</h4>'+oHtml+'</div>':'')+'</section>';
+  function entry(x,type){const {id,q,n,option,reason}=x;const label=type==="question"?"تست":type==="option"?"گزینه":"تحلیل گزینه";const search=[q[0],q[1],L[q[2]],q[3],q[4],option||"",reason||""].join(" ");
+   let body=type==="question"?'<p><b>'+studyEscape(q[4])+'</b></p><div>'+q[5].map((v,i)=>'<div class="study-review-option '+(i+1===Number(q[6])?'correct':'')+'">'+(i+1)+') '+studyEscape(v)+(i+1===Number(q[6])?' · پاسخ صحیح':'')+'</div>').join("")+'</div>':type==="option"?'<div class="starred-option-text"><b>گزینهٔ '+n+':</b> '+studyEscape(option)+'</div>':'<div class="starred-option-text"><b>تحلیل گزینهٔ '+n+':</b> '+studyEscape(option)+'<p>'+(reason?studyEscape(reason):"توضیحی برای این گزینه ثبت نشده است.")+'</p></div>';
+   const remove=type==="question"?'removeStarredQuestion(\''+id+'\')':type==="option"?'removeStarredOption(\''+id+'\','+n+')':'removeStarredAnalysisOption(\''+id+'\','+n+')';
+   return '<article class="starred-entry" data-lesson="'+g.lesson+'" data-year="'+g.year+'" data-search="'+studyEscape(search)+'"><div class="meta"><b>سؤال '+studyEscape(q[1])+'</b><span>'+studyEscape(q[3])+'</span></div>'+body+'<div class="starred-entry-actions"><button class="btn" onclick="'+remove+'">حذف ستارهٔ '+label+'</button></div></article>'
+  }
+  const qHtml=g.questions.sort((a,b)=>a.q[1]-b.q[1]).map(x=>entry(x,"question")).join("");
+  const oHtml=g.options.sort((a,b)=>a.q[1]-b.q[1]||a.n-b.n).map(x=>entry(x,"option")).join("");
+  const aHtml=g.analysisOptions.sort((a,b)=>a.q[1]-b.q[1]||a.n-b.n).map(x=>entry(x,"analysis")).join("");
+  return '<section class="starred-group" data-lesson="'+g.lesson+'" data-year="'+g.year+'"><h3>'+studyEscape(L[g.lesson]||"درس نامشخص")+' · آزمون '+studyEscape(g.year)+'</h3>'+(qHtml?'<div class="starred-category"><h4>تست‌های ستاره‌دار ('+g.questions.length+')</h4>'+qHtml+'</div>':"")+(oHtml?'<div class="starred-category"><h4>گزینه‌های ستاره‌دار ('+g.options.length+')</h4>'+oHtml+'</div>':"")+(aHtml?'<div class="starred-category"><h4>تحلیل گزینه‌های ستاره‌دار ('+g.analysisOptions.length+')</h4>'+aHtml+'</div>':"")+'</section>'
  }).join("");
  const lessonOptions=L.map((name,i)=>'<option value="'+i+'">'+studyEscape(name)+'</option>').join("");
- const years=[...new Set([...qEntries.map(x=>Number(x.q[0])),...oEntries.map(x=>Number(x.q[0]))])].sort((a,b)=>b-a);
+ const years=[...new Set([...qEntries,...oEntries,...aEntries].map(x=>Number(x.q[0])))].sort((a,b)=>b-a);
  const yearOptions=years.map(y=>'<option value="'+y+'">'+studyEscape(y)+'</option>').join("");
- app.innerHTML='<div class="starred-page"><div class="starred-head"><div><h2>⭐ ستاره‌دار</h2><p>مرور مستقل تست‌ها و گزینه‌های انتخاب‌شده</p></div><div class="study-review-actions"><button class="btn" onclick="go(\'bank\')">بانک سؤال</button><button class="btn" onclick="clearAllStarred()">پاک‌کردن ستاره‌دار</button></div></div><div class="study-stat-grid"><div class="study-stat"><strong>'+qEntries.length.toLocaleString("fa-IR")+'</strong><span>تست ستاره‌دار</span></div><div class="study-stat"><strong>'+oEntries.length.toLocaleString("fa-IR")+'</strong><span>گزینه ستاره‌دار</span></div></div><div class="starred-filters"><input id="starred-search" type="search" placeholder="جست‌وجو در تست‌ها و گزینه‌های ستاره‌دار…" oninput="filterStarredView()"><select id="starred-lesson" onchange="filterStarredView()"><option value="">همه درس‌ها</option>'+lessonOptions+'</select><select id="starred-year" onchange="filterStarredView()"><option value="">همه سال‌ها</option>'+yearOptions+'</select></div><p class="study-muted"><span id="starred-visible-count">'+total.toLocaleString("fa-IR")+'</span> مورد</p>'+groupHtml+'</div>';
+ app.innerHTML='<div class="starred-page"><div class="starred-head"><div><h2>⭐ ستاره‌دار</h2><p>مرور مستقل تست‌ها و گزینه‌های انتخاب‌شده</p></div><div class="study-review-actions"><button class="btn" onclick="go(\'bank\')">بانک سؤال</button><button class="btn" onclick="clearAllStarred()">پاک‌کردن ستاره‌دار</button></div></div><div class="study-stat-grid"><div class="study-stat"><strong>'+qEntries.length.toLocaleString("fa-IR")+'</strong><span>تست ستاره‌دار</span></div><div class="study-stat"><strong>'+oEntries.length.toLocaleString("fa-IR")+'</strong><span>گزینه ستاره‌دار</span></div><div class="study-stat"><strong>'+aEntries.length.toLocaleString("fa-IR")+'</strong><span>تحلیل گزینه ستاره‌دار</span></div></div><div class="starred-filters"><input id="starred-search" type="search" placeholder="جست‌وجو در موارد ستاره‌دار…" oninput="filterStarredView()"><select id="starred-lesson" onchange="filterStarredView()"><option value="">همه درس‌ها</option>'+lessonOptions+'</select><select id="starred-year" onchange="filterStarredView()"><option value="">همه سال‌ها</option>'+yearOptions+'</select></div><p class="study-muted"><span id="starred-visible-count">'+total.toLocaleString("fa-IR")+'</span> مورد</p>'+groupHtml+'</div>';
  filterStarredView();
 }
 const starredOriginalRender=render;
